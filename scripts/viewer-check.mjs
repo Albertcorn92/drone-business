@@ -27,6 +27,8 @@ export async function verifyViewer(page,browser,comparison=false){
     assert.equal(await client.locator('article:visible .media').evaluate(el=>el.style.getPropertyValue('--split')),'25%')
   }else{
     await client.screenshot({path:'review/viewer.png',fullPage:true})
+    await client.setViewportSize({width:390,height:844})
+    assert(await client.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await client.locator('#next').click()
     assert.equal(await client.locator('#plates').inputValue(),'1')
     await client.locator('#priority').selectOption('0')
@@ -39,4 +41,30 @@ export async function verifyViewer(page,browser,comparison=false){
   }
   assert.deepEqual(errors,[])
   await client.close()
+}
+
+// Check the actual rendered centers, including portrait photos, against the stored
+// normalized coordinates in both the detached client report and the print DOM.
+export async function checkAlignment(page,browser,project){
+  const pending=page.waitForEvent('download')
+  await page.getByText('Export Interactive HTML Report').click()
+  const path=resolve('review/geometry.html')
+  await (await pending).saveAs(path)
+  const viewer=await browser.newPage()
+  await viewer.context().setOffline(true)
+  await viewer.goto(pathToFileURL(path).href)
+  function center(el){
+    const image=el.querySelector('img').getBoundingClientRect()
+    const mark=el.querySelector('[data-mark] circle').getBoundingClientRect()
+    return [100*(mark.left+mark.width/2-image.left)/image.width,100*(mark.top+mark.height/2-image.top)/image.height]
+  }
+  for(let i=3;i<7;i++){
+    await viewer.selectOption('#plates',String(i))
+    const mark=project.photos[i].marks[0]
+    const screen=await viewer.locator('article:visible .media').evaluate(center)
+    const print=await page.locator('.half .frame').nth(i-1).evaluate(center)
+    for(const [x,y] of [screen,print])assert(Math.abs(x-mark.x)<.15&&Math.abs(y-mark.y)<.15)
+  }
+  await viewer.close()
+  console.log('PDF preview and offline viewer marks match stored positions within 0.15 percentage points')
 }

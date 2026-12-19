@@ -1,4 +1,4 @@
-import {checkQuote,checkCommercial} from './commercial-check.mjs'
+import {checkQuote,checkCommercial,checkLargeBatch} from './commercial-check.mjs'
 import {verifyViewer} from './viewer-check.mjs'
 import {preview,createServer} from 'vite'
 import {chromium} from 'playwright-core'
@@ -113,5 +113,6 @@ try{
     await page.locator('input[accept=".json"]').setInputFiles({name:'test.uao.json',mimeType:'application/json',buffer})
     await page.getByText('Photos & annotations (3)').waitFor()
     await checkCommercial(page,browser,buffer)
+    await checkLargeBatch(page)
   })
 }finally{await browser.close()}

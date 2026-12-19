@@ -36,8 +36,10 @@ Hi [name], we can give your estimator an overview of the lot plus separate views
 
 ## Email footer
 
-[Name] · [Company] · [Business phone]  
-[Valid physical postal address]  
+[Name] · [Company] · [Business phone]
+
+[Valid physical postal address]
+
 Commercial offer. Reply “stop” to opt out of future marketing emails.
 
 ## After permission

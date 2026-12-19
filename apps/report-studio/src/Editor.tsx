@@ -1,9 +1,10 @@
 import {useState,useRef,type PointerEvent} from 'react'
 import {Plate,colors,labels,priorities,type Mark,type Photo,type Tool,type Telemetry} from '@ops/brand'
 
-type Props={photo:Photo;offset:number;update:(p:Photo)=>void}
 import {normalized,translate,type Point} from './geometry'
 import {phrases} from './phrases'
+
+type Props={photo:Photo;offset:number;update:(p:Photo)=>void}
 
 export function Editor({photo,offset,update}:Props){
   const [tool,choose]=useState<Tool>('Pin')

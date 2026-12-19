@@ -2,7 +2,8 @@
 
 Copy into a private job folder. Never put real job records in this public repository. Follow [SCOPE.md](../../SCOPE.md) and applicable restrictions. The remote pilot in command (RPIC) makes the final flight decision.
 
-**Job** ______   **Date / local window** ______   **Site / access contact** ______  
+**Job** ______   **Date / local window** ______   **Site / access contact** ______
+
 **RPIC / observer** ______   **Aircraft / registration** ______   **Launch / alternate landing area** ______
 
 ## Before dispatch

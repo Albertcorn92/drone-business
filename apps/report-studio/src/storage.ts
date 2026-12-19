@@ -32,7 +32,7 @@ async function optimize(file:File,quality:Quality){
     ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
     bitmap.close()
     const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(
-      b=>b?resolve(b):reject(Error('JPEG encoding failed')),'image/jpeg',quality==='high'?.92:.85))
+      b=>b?resolve(b):reject(Error('JPEG encoding failed')),'image/jpeg',quality==='high' ? 0.92 : 0.85))
     return {resolution,bytes:blob.size,src:await read(blob),aspect:canvas.width/canvas.height}
   }finally{
     bitmap.close()

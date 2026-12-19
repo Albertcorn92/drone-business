@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {verifyViewer} from './viewer-check.mjs'
+import {verifyViewer,checkAlignment} from './viewer-check.mjs'
 
 export async function checkQuote(page){
   const link=page.getByRole('link',{name:'Download 5-Page Sample PDF'})
@@ -100,7 +100,45 @@ export async function checkCommercial(page,browser,original){
   assert.deepEqual(JSON.parse(await save(page)),project)
   await click('Preview & Export PDF')
   assert.equal(await page.locator('.coordinates tbody tr').count(),8)
+  await checkAlignment(page,browser,project)
   assert(await page.locator('.sheet').evaluateAll(sheets=>sheets.every(s=>
     s.querySelector('.sheetBody').getBoundingClientRect().bottom<=s.querySelector('.folio').getBoundingClientRect().top)))
   console.log('Comparison, resizing, zoom, drag, undo, quick insert, compact output and full project round-trip passed')
+}
+
+// Exercise actual large-file drop handling without copying raw image bytes to Node.
+export async function checkLargeBatch(page){
+  await page.getByRole('button',{name:'Photos & annotations (8)'}).click()
+  const size=await page.locator('.drop').evaluate(async target=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=4000
+    canvas.height=3000
+    const ctx=canvas.getContext('2d',{alpha:false})
+    const row=ctx.createImageData(4000,1)
+    let seed=1234
+    for(let y=0;y<3000;y++){
+      for(let x=0;x<row.data.length;x+=4){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0
+        row.data[x]=seed>>>24;row.data[x+1]=seed>>>16&255;row.data[x+2]=seed>>>8&255;row.data[x+3]=255
+      }
+      ctx.putImageData(row,0,y)
+    }
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.96))
+    canvas.width=canvas.height=0
+    const transfer=new DataTransfer()
+    for(let i=0;i<3;i++)transfer.items.add(new File([blob],'batch-'+i+'.jpg',{type:'image/jpeg'}))
+    target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:transfer}))
+    return blob.size
+  })
+  assert(size>=10e6&&size<=25e6)
+  await page.getByText('Photos & annotations (11)').waitFor({timeout:45000})
+  await page.getByText('Saved on this device').waitFor()
+  const photo=page.locator('.drawing img')
+  const optimized=await photo.evaluate(async img=>{
+    await img.decode()
+    return [img.naturalWidth,img.naturalHeight,Math.floor(img.src.split(',')[1].length*.75)]
+  })
+  assert.deepEqual(optimized.slice(0,2),[3000,2250])
+  assert(optimized[2]<size)
+  console.log('Three synthetic JPEGs, bytes each before and after High optimization',size,optimized[2])
 }

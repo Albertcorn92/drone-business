@@ -2,8 +2,10 @@
 
 # Aerial visual documentation agreement
 
-**Provider** ____________________   **Client** ____________________   **Date** __________  
-**Site and contact** ______________________________________________________________  
+**Provider** ____________________   **Client** ____________________   **Date** __________
+
+**Site and contact** ______________________________________________________________
+
 **Capture window and cadence** ____________________   **Job ID** ____________________
 
 **1. Work.** Provider will photograph the agreed exterior areas from permitted positions under FAA Part 107. Attach the approved shot list and identify exclusions here ____________________. Additional sites, return visits or changed deliverables require written approval of any price and schedule change.
