@@ -9,7 +9,7 @@ const schema={
   '@context':'https://schema.org','@type':'LocalBusiness',name:brand.name,description,
   areaServed:['Syracuse','Onondaga County','Oswego County','Madison County','Cayuga County','Oneida County'].map(name=>name+', NY'),
   ...(brand.phone?{telephone:brand.phone}:{}),
-  ...(!brand.email.endsWith('@example.com')?{email:brand.email}:{})
+  email:brand.email
 }
 export default defineConfig({plugins:[react(),tailwind(),{
   name:'share-metadata',

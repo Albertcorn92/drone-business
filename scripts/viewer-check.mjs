@@ -1,3 +1,4 @@
+import {brand} from '../packages/brand/brand.config.ts'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -18,6 +19,8 @@ export async function verifyViewer(page,browser,comparison=false){
   assert.equal(await client.evaluate(()=>document.doctype?.name),'html')
   assert.equal(await client.locator('script[src],link[rel=stylesheet]').count(),0)
   const text=await client.locator('body').textContent()
+  assert.equal(await client.locator('footer a').getAttribute('href'),'mailto:'+brand.email)
+  if(!comparison)assert(text.includes('DEMO / SIMULATED DATA'))
   assert(text.includes('Visual documentation only — no professional inspection, certification, engineering opinion or property boundary determination.'))
   assert(text.includes('Approximate camera GPS coordinates — visual reference only, not a property boundary determination'))
   assert(await client.locator('article:visible img').first().evaluate(img=>img.naturalWidth>0))

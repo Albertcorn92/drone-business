@@ -1,3 +1,4 @@
+import {brand} from '../packages/brand/brand.config.ts'
 import assert from 'node:assert/strict'
 import {readFile,stat} from 'node:fs/promises'
 import {budget,target} from '../apps/report-studio/src/budget.ts'
@@ -37,6 +38,8 @@ export async function operations(page){
   await click('Handoff & Billing')
   await page.getByLabel('Original media link (optional)').fill('https://example.org/media')
   const body=await page.getByLabel('Email',{exact:true}).inputValue()
+  assert(body.includes(brand.email))
+  assert((await page.locator('.invoice').textContent()).includes(brand.email))
   assert(body.includes('Action Recommended — 1')&&body.includes('Visual documentation only')&&body.includes('https://example.org/media'))
   await page.getByLabel('Qty').fill('2')
   await page.getByLabel('Rate ($)',{exact:true}).fill('150')

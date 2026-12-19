@@ -75,7 +75,7 @@ function viewerBlob(job:Job){
     parts.push(new Blob([render(<View p={p} i={i} offset={offset}/>)]))
     offset+=p.marks.length
   })
-  parts.push(render(<footer><span>{brand.name} · Part 107　{brand.disclaimer}</span><p>Opens offline. Following a Maps link shares those coordinates with Google.</p></footer>),
+  parts.push(render(<footer><span>{brand.name} · <a href={'mailto:'+brand.email}>{brand.email}</a>{job.demo&&' · Simulated data'}<br/>{brand.disclaimer}</span><p>Opens offline. Following a Maps link shares those coordinates with Google.</p></footer>),
     '<script>',controls,'</script></body></html>')
   return new Blob(parts,{type:'text/html;charset=utf-8'})
 }

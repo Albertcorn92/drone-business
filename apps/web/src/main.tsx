@@ -18,17 +18,17 @@ const details=[
 ]
 const workflow=[
   ['Airspace & mission review','We check the site, weather and flight restrictions, then request LAANC authorization where required and available.'],
-  ['On-site Part 107 capture','The pilot uses consistent heights, angles and overlap to capture high-resolution stills.'],
+  ['On-site capture','After pilot, aircraft and site checks, the pilot uses consistent heights, angles and overlap for repeatable views.'],
   ['EXIF tagging & annotation','We match available GPS and camera data to each photo and number areas for review.'],
   ['Deliverable handoff','Receive a branded PDF, offline interactive viewer and original high-resolution imagery, typically within 24–48 hours of capture.']
 ]
 const specs=[
   ['FAA Part 107',brand.part107Verified?'FAA-certificated remote pilot. Currency checked before flight.':'A current, certificated remote pilot is required for each mission.'],
-  ['Registration & Remote ID','Registered aircraft under 55 lb with active Remote ID. Unaided visual line of sight throughout.'],
+  ['Registration & Remote ID','Each flight requires verified FAA registration, takeoff weight under 55 lb, active Remote ID and unaided visual line of sight.'],
   ['Controlled airspace','Prior authorization where required through LAANC or FAA DroneZone. Site-specific ceilings apply.'],
   ['Wind & visibility','Wind and gusts must stay within aircraft and site limits. Minimum visibility of 3 statute miles. At least 500 ft below and 2,000 ft horizontally from clouds.'],
   ['Property & privacy','We agree on launch access, capture areas and neighboring privacy limits before arrival.'],
-  ['Per-flight liability',brand.coiAvailable?'Certificate of insurance available upon request.':'Request coverage confirmation and certificate availability when planning your flight.']
+  ['Per-flight liability',brand.coiAvailable?'Certificate of insurance available upon request.':'Coverage and certificate of insurance availability are unconfirmed. Both require verification before booking.']
 ]
 const faq=[
   ['What happens if the weather changes?','If wind, precipitation or visibility makes capture unsafe, we coordinate a new flight window with your site contact.'],
@@ -70,7 +70,7 @@ function Hero(){
         </div>
       </div>
       <FlightGraphic/>
-      <div className="telemetry spec"><span>FAA Part 107</span><span>LAANC by site</span><span>Standard ≤ 400 ft AGL</span><span>{brand.area}</span></div>
+      <div className="telemetry spec"><span>Part 107 required</span><span>LAANC by site</span><span>Standard ≤ 400 ft AGL</span><span>{brand.area}</span></div>
     </div>
   </section>
 }
@@ -140,7 +140,6 @@ function Quote(){
     document.getElementById('quote-form')!.scrollIntoView({block:'start'})
     target.querySelector('input')?.focus({preventScroll:true})
   }
-  const emailReady=brand.email&&!brand.email.endsWith('.example')&&!brand.email.endsWith('@example.com')
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
     const {website,...fields}=Object.fromEntries(new FormData(event.currentTarget))
@@ -156,7 +155,7 @@ function Quote(){
       if(result?.code==='review'){setStatus('Please wait a moment, then try again.');return}
       if(result?.code==='invalid_fields'){setStatus('Check your name, site address and email or phone number.');return}
       if([404,405].includes(response.status)||result?.code==='unconfigured'){
-        setStatus('Online delivery is unavailable. Nothing was sent. '+(emailReady?'Open your email app to send this request.':'Copy the request below.'))
+        setStatus('Online delivery is unavailable. Nothing was sent.')
       }else setStatus('Delivery could not be confirmed. Keep a copy of your request.')
     }catch{setStatus('Delivery could not be confirmed. Keep a copy of your request.')}
     finally{setBusy(false)}
@@ -165,7 +164,7 @@ function Quote(){
   return <section id="quote" className="pale">
     <Estimator disabled={busy} apply={apply}/>
     <div className="wrap split" id="quote-form">
-    <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. Flight timing depends on access, airspace and weather.</p></div>
+    <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. A request does not book a flight. Scheduling depends on pilot certification, aircraft registration, coverage, access, airspace and weather.</p></div>
     <form ref={form} onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
       <fieldset disabled={busy}>
         {['Name','Company','Email or phone','Site address'].map(n=><label key={n} className="field">{n}<input name={n} required={n!=='Company'} maxLength={160}/></label>)}
@@ -180,7 +179,8 @@ function Quote(){
       </fieldset>
       <div role="status">{status==='Request Sent'?<div className="sent"><strong>Request Sent</strong><p>Thanks for the site details. Flight timing still requires site and airspace review.</p></div>:<p>{status}</p>}</div>
       {payload&&<div className="flex gap-3 flex-wrap">
-        {emailReady&&<a className="btn" href={'mailto:'+brand.email+'?subject=Flight%20request&body='+encodeURIComponent(payload)}>Open email</a>}
+        <p className="w-full">Open a draft or copy the details below and email {brand.email}.</p>
+        <a className="btn" href={'mailto:'+brand.email+'?subject=Flight%20request&body='+encodeURIComponent(payload)}>Open email</a>
         <button type="button" className="btn" onClick={async()=>{try{await navigator.clipboard.writeText(payload);setStatus('Copied to clipboard.')}catch{setStatus('Select the text below to copy it manually.')}}}>Copy JSON</button>
         <textarea aria-label="Request JSON" readOnly value={payload} rows={8} className="w-full"/></div>}
     </form>
@@ -197,6 +197,6 @@ function App(){return <>
   <section id="faq"><div className="wrap split"><div><p className="spec kicker">FAQ</p><h2>Before your flight</h2></div>
     <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div></section><Area/><Quote/></main>
-  <footer className="dark"><div className="wrap"><Logo/><p>{brand.area} {brand.phone} {!brand.email.endsWith('@example.com')&&brand.email}</p><p>{brand.disclaimer}</p></div></footer>
+  <footer className="dark"><div className="wrap"><Logo/><p>{brand.area} {brand.phone} <a href={'mailto:'+brand.email}>{brand.email}</a></p><p>{brand.disclaimer}</p></div></footer>
 </>}
 createRoot(document.getElementById('root')!).render(<App/>)

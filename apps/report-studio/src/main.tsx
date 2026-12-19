@@ -16,7 +16,7 @@ document.title='Report Studio | '+brand.name
 const sections=[
   ['Project',[['id','Job ID'],['title','Report title'],['service','Service type']]],
   ['Client & site',[['client','Client name'],['organization','Organization'],['address','Property address']]],
-  ['Pilot & aircraft',[['date','Flight date'],['pilot','Pilot name'],['certificate','FAA Part 107 certificate #'],['aircraft','Aircraft model'],['registration','FAA registration #']]],
+  ['Pilot & aircraft',[['date','Flight date'],['pilot','Pilot name'],['certificate','Part 107 # (if verified)'],['aircraft','Aircraft model'],['registration','FAA registration # (if verified)']]],
   ['Flight log',[['weather','Weather'],['wind','Wind speed'],['visibility','Visibility'],['maxAltitude','Max altitude (AGL)'],['temperature','Temperature (optional)'],['duration','Flight duration (min)'],['laanc','LAANC / authorization reference']]],
   ['Report notes',[['summary','Executive summary'],['overview','Site overview notes']]]
 ] as const

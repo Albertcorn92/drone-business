@@ -4,11 +4,13 @@
 
 **Provider** ____________________   **Client** ____________________   **Date** __________
 
+**Provider email** upstateaerialops@gmail.com
+
 **Site and contact** ______________________________________________________________
 
 **Capture window and cadence** ____________________   **Job ID** ____________________
 
-**1. Work.** Provider will photograph the agreed exterior areas from permitted positions under FAA Part 107. Attach the approved shot list and identify exclusions here ____________________. Additional sites, return visits or changed deliverables require written approval of any price and schedule change.
+**1. Work.** Capture of agreed exterior views depends on verified Part 107 credentials, aircraft registration, required coverage and flight permissions. Attach the approved shot list and identify exclusions here ____________________. Additional sites, return visits or changed deliverables require written approval of any price and schedule change.
 
 **2. Delivery.** Select the agreed files ☐ annotated PDF ☐ offline HTML viewer ☐ original stills ☐ other __________. Provider will deliver to __________ within __________ after successful capture. Identify requested corrections within ____ days. File retention period ____ days. Client will back up delivered files.
 

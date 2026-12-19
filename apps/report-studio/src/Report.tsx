@@ -57,7 +57,7 @@ export function Report({job:j}:{job:Job}){
     </Fragment>}))
   })
   const log={cost:250+Math.max(0,...[j.pilot,j.aircraft,j.registration,j.certificate,j.laanc,j.wind,j.weather,j.visibility,j.maxAltitude,j.temperature].map(s=>Math.ceil(s.length/28)-1))*65,content:<Fragment key="log"><h3>Flight & airspace log</h3>
-    <Cells items={[['Date',j.date],['Pilot',j.pilot],['Part 107 certificate',j.certificate],['Aircraft',j.aircraft],['FAA registration',j.registration],['LAANC / authorization',j.laanc],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility],['Max altitude (AGL)',j.maxAltitude],['Temperature',j.temperature],['Flight duration (min)',j.duration]]}/></Fragment>}
+    <Cells items={[['Date',j.date],['Pilot',j.pilot],['Part 107 certificate',j.certificate||'Unverified'],['Aircraft',j.aircraft],['FAA registration',j.registration||'Unverified'],['LAANC / authorization',j.laanc],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility],['Max altitude (AGL)',j.maxAltitude],['Temperature',j.temperature],['Flight duration (min)',j.duration]]}/></Fragment>}
   const summary=paginate([...notes,log],750)
   const used=summary.at(-1)!.used
   const index=rowGroups(rows,Math.max(0,740-used))
@@ -123,7 +123,7 @@ export function Report({job:j}:{job:Job}){
   return <div className="report">{pages.map((page,i)=><section className="sheet" key={i}>
     <div className="mast"><Logo/><span className="spec">{j.demo?'DEMO / ':''}{j.id}</span></div>
     <div className="sheetBody">{page}</div>
-    <div className="folio"><div><strong>{brand.name} · Part 107</strong> {j.demo&&' / Simulated data'}<br/>{brand.disclaimer}</div>
+    <div className="folio"><div><strong>{brand.name}</strong> · {brand.email} {j.demo&&' / Simulated data'}<br/>{brand.disclaimer}</div>
       <span>{pad(i+1)} / {pad(pages.length)}</span></div>
   </section>)}</div>
 }

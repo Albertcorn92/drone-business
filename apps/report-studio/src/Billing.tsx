@@ -36,7 +36,7 @@ function handoff(j:Job){
     'Delivery checklist','• PDF visual report','• Interactive HTML report (download and open in a browser)',
     ...(j.billing.media.trim()?['• Original media — '+j.billing.media.trim()]:[]),'',
     'The numbered observations are review prompts for your team.',brand.disclaimer,'',
-    'Thank you,',brand.name
+    'Thank you,',brand.name,brand.email
   ].join('\n')
   return {subject,body}
 }
@@ -84,6 +84,7 @@ export function Invoice({job:j}:{job:Job}){
   return <article className="invoice">
     <div className="opsHeading"><Logo/><span className="spec">{j.demo?'Demo · ':''}Invoice draft / {j.id}</span></div>
     <h1>Invoice & job summary</h1>
+    <p>Billing contact · {brand.email}</p>
     <div className="invoiceInfo">
       <div><small>Bill to</small><strong>{j.organization||j.client||'Client pending'}</strong>{j.organization&&j.client}<p>{j.address}</p></div>
       <div><small>Capture date</small><strong>{j.date}</strong>{j.photos.length} plates · {j.photos.reduce((s,p)=>s+p.marks.length,0)} findings</div>

@@ -1,6 +1,6 @@
 # Central New York outreach
 
-Use a verified business contact. Replace brackets, choose one message, and include the footer. Use accurate sender information and subject lines. Keep a private suppression list and honor opt-outs immediately. Check applicable contact rules before outreach. [FTC email guidance](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
+Use these sales messages only after confirming pilot certification, aircraft registration and insurance for the work. Replace brackets, choose one message, and include the footer. Use accurate sender information and subject lines. Keep a private suppression list and honor opt-outs immediately. Check applicable contact rules before outreach. [FTC email guidance](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
 
 ## Commercial roofers
 
@@ -36,7 +36,7 @@ Hi [name], we can give your estimator an overview of the lot plus separate views
 
 ## Email footer
 
-[Name] · [Company] · [Business phone]
+[Name] · Upstate Aerial Ops · upstateaerialops@gmail.com · [Business phone]
 
 [Valid physical postal address]
 

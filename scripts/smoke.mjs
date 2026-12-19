@@ -1,3 +1,4 @@
+import {brand} from '../packages/brand/brand.config.ts'
 import {operations,fitCheck} from './operations-check.mjs'
 import {renderCard} from './card.mjs'
 import {metadata} from './worker-check.mjs'
@@ -40,6 +41,8 @@ try{
     await renderCard(browser,page.url())
     await metadata(await readFile('apps/web/dist/index.html','utf8'))
     assert.equal(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@type'],'LocalBusiness')
+    assert.equal(await page.locator('footer a').getAttribute('href'),'mailto:'+brand.email)
+    assert.equal(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()).email,brand.email)
     await page.locator('article button').first().click()
     await page.getByText('Ideal clients').waitFor()
     await click('Next plate')
@@ -68,6 +71,8 @@ try{
     await page.route('**/api/quote',route=>route.fulfill({status:503,json:{code:'unconfigured',sent:false}}))
     await click('Submit request')
     await page.getByLabel('Request JSON').waitFor()
+    assert((await page.locator('#quote-form form').textContent()).includes(brand.email))
+    assert((await page.getByRole('link',{name:'Open email'}).getAttribute('href')).startsWith('mailto:'+brand.email+'?'))
     await page.unroute('**/api/quote')
     await page.route('**/api/quote',route=>route.fulfill({json:{sent:true,code:'sent'}}))
     await click('Submit request')
@@ -83,6 +88,9 @@ try{
     await page.locator('.sheet').first().waitFor()
     await page.evaluate(()=>document.fonts.ready)
     assert.equal(await page.locator('.sheet').count(),5)
+    for(const footer of await page.locator('.folio').allTextContents()){
+      assert(footer.includes(brand.email)&&footer.includes('Simulated data'))
+    }
     assert.equal(await page.locator('.summaryPage .coordinates tbody tr').count(),3)
     assert(await page.locator('.sheet').evaluateAll(sheets=>sheets.every(s=>
       s.querySelector('.sheetBody').getBoundingClientRect().bottom<=s.querySelector('.folio').getBoundingClientRect().top)))

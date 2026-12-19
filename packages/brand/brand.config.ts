@@ -3,7 +3,7 @@ export const brand = {
   name: 'Upstate Aerial Ops',
   tagline: 'Commercial aerial documentation',
   area: 'Syracuse / Central NY',
-  email: 'flights@example.com',
+  email: 'upstateaerialops@gmail.com',
   phone: '',
   paymentInstructions: 'Payment instructions to be confirmed with the provider.',
   part107Verified: false,

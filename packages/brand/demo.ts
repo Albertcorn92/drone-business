@@ -28,7 +28,7 @@ export function blank(id:string) {
   return {
     version:3, duration:'', billing:freshBilling(), compact:false, demo:false, id, title:'Aerial visual documentation', service:services[0],
     client:'', organization:'', address:'', date:new Date().toLocaleDateString('sv-SE'),
-    pilot:'', certificate:brand.certificate, aircraft:'', registration:'',
+    pilot:'', certificate:brand.part107Verified?brand.certificate:'', aircraft:'', registration:'',
     weather:'', wind:'', visibility:'', maxAltitude:'', temperature:'', laanc:'', summary:'', overview:'',
     cover:'', photos:[] as Photo[]
   }
