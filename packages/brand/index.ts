@@ -1,3 +1,5 @@
+import '@fontsource-variable/inter'
+import '@fontsource/jetbrains-mono/400.css'
 export * from './brand.config'
 export * from './Logo'
 export * from './demo'

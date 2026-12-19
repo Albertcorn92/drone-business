@@ -9,3 +9,4 @@ exports/
 *.pdf
 *.log
 .DS_Store
+/review/
