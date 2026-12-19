@@ -114,3 +114,22 @@ footer p{margin-top:12px}
   .area .wrap>div{padding:16px 0;border-left:none;border-bottom:1px solid var(--glass)}
 }
 @media(max-width:600px){.estimateFields{grid-template-columns:1fr}.download{font-size:13px;padding-inline:9px}}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sent{margin-top:16px;border-left:3px solid var(--blue);border-radius:4px;padding:18px;background:#fff}
+.sent p:not(:empty){margin:5px 0 0}
+body:has(dialog[open]){overflow:hidden}
+header dialog{position:fixed;inset:0 0 0 auto;max-width:100vw;width:min(92vw,400px);height:100dvh;max-height:none;margin:0;padding:0;border:none;color:white;background:#10151c}
+header dialog::backdrop{background:#030810a8;backdrop-filter:blur(4px)}
+.drawer{min-height:100%;padding:18px 24px 38px;display:flex;flex-direction:column;gap:25px}
+.drawer>div{display:flex;align-items:center;justify-content:space-between}
+.drawer button{font-size:28px;width:42px;height:42px}
+.drawer nav{display:flex;flex-direction:column;gap:0}
+.drawer nav a{font-size:17px;border-bottom:1px solid var(--glass);padding:17px 0}
+.drawer .btn{margin:0;min-height:48px;font-size:15px}
+.drawer .spec{color:#a6b6ce;margin-top:auto}
+@media(max-width:760px){
+  header .wrap{gap:7px;width:92%}
+  header .toggle{padding:8px 4px}
+  form,fieldset,.split>*,.estimate>*{min-width:0}
+  .estimate .btn{white-space:normal}
+}

@@ -1,3 +1,5 @@
+import {renderCard} from './card.mjs'
+import {metadata} from './worker-check.mjs'
 import {checkQuote,checkCommercial,checkLargeBatch} from './commercial-check.mjs'
 import {verifyViewer} from './viewer-check.mjs'
 import {preview,createServer} from 'vite'
@@ -34,16 +36,27 @@ try{
     }finally{await server.close()}
   }
   await test('web',async()=>{
+    await renderCard(browser,page.url())
+    await metadata(await readFile('apps/web/dist/index.html','utf8'))
+    assert.equal(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@type'],'LocalBusiness')
     await page.locator('article button').first().click()
     await page.getByText('Ideal clients').waitFor()
     await click('Next plate')
     await page.locator('[data-mark]').first().click()
     await page.locator('.note').waitFor()
-    for(const width of [1440,390,320]){
+    for(const width of [1440,390,375,320]){
       await page.setViewportSize({width,height:850})
       await page.evaluate(()=>document.fonts.ready)
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
       await page.screenshot({path:'review/web-'+width+'.png'})
+      if(width===375){
+        await click('Open navigation')
+        await page.locator('dialog[open]').waitFor()
+        assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+        await page.screenshot({path:'review/drawer.png'})
+        await page.keyboard.press('Escape')
+        await page.locator('dialog').waitFor({state:'hidden'})
+      }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow at '+width)
     }
     await page.setViewportSize({width:1440,height:960})
@@ -51,11 +64,14 @@ try{
     await page.getByLabel('Name',{exact:true}).fill('Test')
     await page.getByLabel('Email or phone').fill('example@example.com')
     await page.getByLabel('Site address').fill('Example plaza')
-    const prepare=page.getByRole('button',{name:'Prepare request'})
-    if(await prepare.count()){
-      await prepare.click()
-      await page.getByLabel('Request JSON').waitFor()
-    }
+    await page.route('**/api/quote',route=>route.fulfill({status:503,json:{code:'unconfigured',sent:false}}))
+    await click('Submit request')
+    await page.getByLabel('Request JSON').waitFor()
+    await page.unroute('**/api/quote')
+    await page.route('**/api/quote',route=>route.fulfill({json:{sent:true,code:'sent'}}))
+    await click('Submit request')
+    await page.getByText('Request Sent',{exact:true}).waitFor()
+    assert.equal(await page.getByLabel('Request JSON').count(),0)
   })
   await test('report-studio',async()=>{
     await click('Load Demo Roof Report')

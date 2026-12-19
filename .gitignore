@@ -11,3 +11,6 @@ exports/
 .DS_Store
 /review/
 !/apps/web/public/Upstate-Aerial-Ops-Demo.pdf
+
+.dev.vars*
+.wrangler/

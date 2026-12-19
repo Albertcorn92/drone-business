@@ -38,12 +38,23 @@ const faq=[
 ]
 function Arrow(){return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>}
 function Header(){
-  const [open,set]=useState(false)
-  return <header><div className="wrap flex items-center justify-between" onClick={()=>set(false)}>
+  const drawer=useRef<HTMLDialogElement>(null)
+  const links=nav.map(n=><a key={n} href={'#'+anchor(n)} onClick={()=>drawer.current?.close()}>{n}</a>)
+  return <header><div className="wrap flex items-center justify-between">
     <a href="#top" aria-label={brand.name+' home'}><Logo/></a>
-    <nav className={open?'open':''}>{nav.map(n=><a key={n} href={'#'+anchor(n)}>{n}</a>)}</nav>
+    <nav>{links}</nav>
     <a className="btn primary" href="#quote">Request a Flight <Arrow/></a>
-    <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={e=>{e.stopPropagation();set(!open)}}>{open?'×':'☰'}</button>
+    <button className="toggle" aria-label="Open navigation" aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}>
+      <svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.7"><path d="M2 5h18M2 11h18M2 17h18"/></svg>
+    </button>
+    <dialog ref={drawer} aria-label="Site navigation" onClick={e=>{if(e.target===e.currentTarget)drawer.current?.close()}}>
+      <div className="drawer">
+        <div><Logo/><button aria-label="Close navigation" onClick={()=>drawer.current?.close()}>×</button></div>
+        <nav>{links}</nav>
+        <a className="btn primary" href="#quote" onClick={()=>drawer.current?.close()}>Request a Flight <Arrow/></a>
+        <span className="spec">{brand.area}</span>
+      </div>
+    </dialog>
   </div></header>
 }
 function Hero(){
@@ -114,6 +125,7 @@ function Sample(){
 }
 function Quote(){
   const [payload,setPayload]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false)
+  const opened=useRef(performance.now())
   const form=useRef<HTMLFormElement>(null)
   function apply(scope:Scope){
     const target=form.current!
@@ -131,17 +143,23 @@ function Quote(){
   const emailReady=brand.email&&!brand.email.endsWith('.example')&&!brand.email.endsWith('@example.com')
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
-    const json=JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)),null,2)
-    if(brand.endpoint){
-      setBusy(true)
-      try{
-        if(!brand.endpoint.startsWith('https://'))throw Error()
-        const response=await fetch(brand.endpoint,{method:'POST',body:json,headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout(12000)})
-        if(!response.ok)throw Error()
-        setStatus('Request received. Flight details are subject to site review.');return
-      }catch{setStatus('Delivery could not be confirmed. Keep a copy of your request.')}
-      finally{setBusy(false)}
-    }else setStatus('Request prepared. Nothing has been sent. '+(emailReady?'Open your email app to send it.':'Copy your details below. Online intake is not connected yet.'))
+    const {website,...fields}=Object.fromEntries(new FormData(event.currentTarget))
+    const json=JSON.stringify(fields,null,2)
+    setBusy(true);setPayload('');setStatus('')
+    try{
+      const response=await fetch('/api/quote',{method:'POST',body:JSON.stringify({...fields,website,elapsedMs:Math.floor(performance.now()-opened.current)}),
+        headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout(12000)})
+      const result=await response.json().catch(()=>null)
+      if(response.ok&&result?.sent===true&&result.code==='sent'){
+        setStatus('Request Sent');return
+      }
+      if(result?.code==='review'){setStatus('Please wait a moment, then try again.');return}
+      if(result?.code==='invalid_fields'){setStatus('Check your name, site address and email or phone number.');return}
+      if([404,405].includes(response.status)||result?.code==='unconfigured'){
+        setStatus('Online delivery is unavailable. Nothing was sent. '+(emailReady?'Open your email app to send this request.':'Copy the request below.'))
+      }else setStatus('Delivery could not be confirmed. Keep a copy of your request.')
+    }catch{setStatus('Delivery could not be confirmed. Keep a copy of your request.')}
+    finally{setBusy(false)}
     setPayload(json)
   }
   return <section id="quote" className="pale">
@@ -151,15 +169,16 @@ function Quote(){
     <form ref={form} onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
       <fieldset disabled={busy}>
         {['Name','Company','Email or phone','Site address'].map(n=><label key={n} className="field">{n}<input name={n} required={n!=='Company'} maxLength={160}/></label>)}
+        <label className="trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label>
         <label className="field">Service category<select id="category" name="Service">{[...services,'Thermal interest list only'].map(n=><option key={n}>{n}</option>)}</select></label>
         <label className="field">Cadence<select name="Cadence">{[...cadence,'Weekly','Other recurring'].map(n=><option key={n}>{n}</option>)}</select></label>
         <label className="field">Site size<select name="Size"><option>To confirm</option>{sizes.map(s=><option key={s}>{s}</option>)}</select></label>
         <label className="field">Requested turnaround<select name="Turnaround">{timing.map(s=><option key={s}>{s}</option>)}</select></label>
         <label className="field wide">Target window<input name="Window" placeholder="Preferred dates or timeframe" maxLength={120}/></label>
         <label className="field wide">Property access notes<textarea name="Access" maxLength={900} placeholder="Site contact and access constraints. Omit access codes."/></label>
-        <div className="wide"><button className="btn primary">{busy?'Sending…':brand.endpoint?'Submit request':'Prepare request'} <Arrow/></button></div>
+        <div className="wide"><button disabled={status==='Request Sent'} className="btn primary">{busy?'Sending…':'Submit request'} <Arrow/></button></div>
       </fieldset>
-      <p role="status">{status}</p>
+      <div role="status">{status==='Request Sent'?<div className="sent"><strong>Request Sent</strong><p>Thanks for the site details. Flight timing still requires site and airspace review.</p></div>:<p>{status}</p>}</div>
       {payload&&<div className="flex gap-3 flex-wrap">
         {emailReady&&<a className="btn" href={'mailto:'+brand.email+'?subject=Flight%20request&body='+encodeURIComponent(payload)}>Open email</a>}
         <button type="button" className="btn" onClick={async()=>{try{await navigator.clipboard.writeText(payload);setStatus('Copied to clipboard.')}catch{setStatus('Select the text below to copy it manually.')}}}>Copy JSON</button>

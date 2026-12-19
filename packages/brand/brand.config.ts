@@ -5,7 +5,7 @@ export const brand = {
   area: 'Syracuse / Central NY',
   email: 'flights@example.com',
   phone: '',
-  endpoint: '', // Public HTTPS endpoint accepting JSON
+  paymentInstructions: 'Payment instructions to be confirmed with the provider.',
   part107Verified: false,
   certificate: '', // Optional public default. Prefer entering this locally.
   coiAvailable: false,
