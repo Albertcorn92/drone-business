@@ -62,9 +62,9 @@ const highlights=[
   ['PDF & interactive viewer','M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4'],
   ['Original photos included','M3 6h5l2-3h4l2 3h5v14H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z']
 ]
-function Hero(){
+function Hero({resetSample}:{resetSample:()=>void}){
   return <section className="hero" id="top">
-    <HeroPhoto/>
+    <HeroPhoto resetSample={resetSample}/>
     <div className="wrap">
       <div className="heroText">
         <p className="spec kicker">{brand.area}</p>
@@ -178,8 +178,10 @@ function Quote(){
     </form>
   </div></section>
 }
-function App(){return <>
-  <Header/><main><Hero/><Solutions/><Sample/>
+function App(){
+  const [plate,setPlate]=useState(0)
+  return <>
+  <Header/><main><Hero resetSample={()=>setPlate(0)}/><Solutions/><Sample index={plate} setIndex={setPlate}/>
   <section id="workflow"><div className="wrap"><p className="spec kicker">Workflow</p><h2>From flight plan to files</h2>
     <div className="steps">{workflow.map(([name,copy],i)=><div key={name}><b className="spec">0{i+1} /</b><h3>{name}</h3><p>{copy}</p></div>)}</div>
   </div></section>

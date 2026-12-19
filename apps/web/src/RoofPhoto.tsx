@@ -1,20 +1,21 @@
-import {useRef,useState} from 'react'
+import {useRef} from 'react'
 import {colors,priorities} from '@ops/brand'
 import {roofViews} from './roof'
 
-function RoofImage({hero=false}:{hero?:boolean}){
+function RoofImage({hero=false,detail=false}:{hero?:boolean;detail?:boolean}){
   return <img src="/roof-aerial.webp" width="1920" height="1200"
     srcSet="/roof-aerial-sm.webp 960w, /roof-aerial.webp 1920w"
-    sizes={hero?'(max-width: 760px) 108vw, (max-width: 1140px) 880px, 76vw':'(max-width: 760px) 100vw, 65vw'}
+    sizes={detail?'1920px':'(max-width: 760px) 108vw, (max-width: 1190px) 905px, 76vw'}
+    loading={hero?'eager':'lazy'}
     fetchPriority={hero?'high':'auto'} decoding="async" alt="Aerial view of a gray shingle roof, lower side wing and front gutter"/>
 }
 
-export function HeroPhoto(){
+export function HeroPhoto({resetSample}:{resetSample:()=>void}){
   const ridge=roofViews[0]
   return <div className="heroScene">
     <div className="heroShot">
       <RoofImage hero/>
-      <a href="#sample-report" className="target" style={{left:ridge.x+'%',top:ridge.y+'%'}}
+      <a href="#sample-report" onClick={resetSample} className="target" style={{left:ridge.x+'%',top:ridge.y+'%'}}
         aria-label="See the main ridge in the sample report">
         <span className="focusDot"/>
         <span className="leader"/>
@@ -31,7 +32,7 @@ function View({index,select}:{index:number;select?:()=>void}){
   const plate=roofViews[index]
   const [x,y,w,h]=plate.crop
   return <div className="plateImage">
-    <div style={{width:1920/w*100+'%',left:-x/w*100+'%',top:-y/h*100+'%'}}><RoofImage/></div>
+    <div style={{width:1920/w*100+'%',left:-x/w*100+'%',top:-y/h*100+'%'}}><RoofImage detail={index!==0}/></div>
     <button type="button" data-mark={index} aria-label={'Show observation for '+plate.zone}
       disabled={!select} style={{left:plate.x+'%',top:plate.y+'%'}} onClick={select}>
       <span style={{background:colors[plate.severity]}}>{index+1}</span>
@@ -46,11 +47,10 @@ function Controls({go}:{go:(step:number)=>void}){
       </svg>
     </button>)}</div>
 }
-export function Sample(){
-  const [index,setIndex]=useState(0)
+export function Sample({index,setIndex}:{index:number;setIndex:(index:number)=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
   const active=roofViews[index]
-  const go=(step:number)=>setIndex(i=>(i+step+roofViews.length)%roofViews.length)
+  const go=(step:number)=>setIndex((index+step+roofViews.length)%roofViews.length)
   const count='Plate '+number(index)+' / '+number(roofViews.length)
   const open=()=>dialog.current?.showModal()
   return <section id="sample-report" className="dark"><div className="wrap">

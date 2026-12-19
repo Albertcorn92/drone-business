@@ -1,6 +1,6 @@
 # Commercial drone documentation
 
-Two React, TypeScript, Vite and Tailwind CSS applications share a brand package, a fictional roof job and the same SVG annotation renderer. Read [SCOPE.md](SCOPE.md) before quoting or publishing.
+Two React, TypeScript, Vite and Tailwind CSS applications share a brand package and reporting conventions. Read [SCOPE.md](SCOPE.md) before quoting or publishing.
 
 ## Start on your Mac
 
@@ -20,7 +20,7 @@ Open http://127.0.0.1:5173. In a second terminal at the repository root, run `np
 - Keep `part107Verified` and `coiAvailable` off until you confirm the respective statements. Authorization depends on each mission. The certificate default is blank. Enter private details in the studio. Treat shared configuration and Git history as public. Never commit credentials, secrets, client data, images or exports.
 
 - **Mission Scope Estimator** uses illustrative plate counts per visit. Review the counts in [Estimator.tsx](apps/web/src/Estimator.tsx) against your workflow. Set your own ranges in `brand.priceRanges` before changing `showBallparkPricing` to true. Amounts are public source placeholders, not market research. A zero `travelRadiusMiles` means travel is confirmed by address. Priority requests need confirmation.
-- The [public demo](apps/web/public/Upstate-Aerial-Ops-Demo.pdf) is a static snapshot. After branding or template changes, load the simulated job and regenerate the five-page PDF in detailed mode. Replace only that public file. CI also generates `review/sample.pdf` and `review/interactive.html` from simulated data. Check names, page count and GPS labels before release.
+- The [public sample](apps/web/public/Upstate-Aerial-Ops-Demo.pdf) uses one reference photograph and two detail crops. The browser checks generate its five-page PDF as `review/roof-sample.pdf` and the share image as `review/og-card.png`. Review both before [updating the public assets](ASSETS.md). Studio’s editable commercial roof demo uses separate illustrations.
 
 ## Test original drone photos locally
 

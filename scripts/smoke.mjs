@@ -57,7 +57,8 @@ try{
     await page.locator('dialog.lightbox [data-mark="2"]').waitFor()
     await page.keyboard.press('Escape')
     await page.locator('dialog.lightbox').waitFor({state:'hidden'})
-    await page.locator('.entry button').first().click()
+    await page.locator('.target').click()
+    await page.locator('.photoPane [data-mark="0"]').waitFor()
     await page.locator('.note').waitFor()
     for(const width of [1440,1024,820,390,375,320]){
       await page.setViewportSize({width,height:850})
@@ -70,11 +71,11 @@ try{
       }
       if(width===375){
         await click('Open navigation')
-        await page.locator('dialog[open]').waitFor()
-        assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+        await page.locator('header dialog[open]').waitFor()
+        assert(await page.locator('header dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
         await page.screenshot({path:'review/drawer.png'})
         await page.keyboard.press('Escape')
-        await page.locator('dialog').waitFor({state:'hidden'})
+        await page.locator('header dialog').waitFor({state:'hidden'})
       }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow at '+width)
     }

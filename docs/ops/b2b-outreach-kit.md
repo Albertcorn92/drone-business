@@ -46,4 +46,4 @@ Commercial offer. Reply “stop” to opt out of future marketing emails.
 
 Thanks, [name]. Here’s the [five-page PDF] and [interactive demo via approved sharing method]. Both use a fictional roof job. Download the HTML file and open it in a browser to zoom and filter. If your email system blocks HTML, the PDF shows the same plates. What site and timeframe should we look at?
 
-Use the public PDF path `/Upstate-Aerial-Ops-Demo.pdf` on your verified domain. Generate the viewer with **Load Demo Roof Report → Export Interactive HTML Report**. Verify both examples contain only simulated data. Never bypass a recipient’s attachment restrictions.
+For the photographic sample, send the website’s sample report link and its PDF. For a matching standalone HTML and PDF pair, use **Load Demo Roof Report** in Studio and export both formats from that simulated job. Verify both examples contain only simulated data. Never bypass a recipient’s attachment restrictions.

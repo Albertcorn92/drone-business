@@ -166,7 +166,7 @@ footer p{margin-top:12px}
  .targetLabel{font-size:11px;gap:6px;padding:6px 8px;left:calc(50% + 28px);bottom:calc(50% + 13px)}
  .targetLabel svg{display:none}
  .leader{width:27px}
- .heroText{width:100%;padding:calc(var(--scene) - 9px) 0 32px}
+ .heroText{width:100%;padding:calc(var(--scene) + 8px) 0 32px}
  h1{font-size:clamp(36px,10.55vw,62px);margin:16px 0}
  .lede{font-size:16px;max-width:480px;line-height:1.55}
  .hero .btn{min-height:46px;font-size:14px;padding:0 14px}
