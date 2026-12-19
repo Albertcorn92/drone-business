@@ -4,6 +4,7 @@
   "workspaces": ["apps/*","packages/*"],
   "engines": {"node": ">=22.12.0"},
   "scripts": {
+    "test-photos": "node scripts/fetch-test-photos.mjs",
     "dev:web": "npm run dev -w @ops/web",
     "dev:studio": "npm run dev -w @ops/report-studio",
     "build:web": "npm run build -w @ops/web",

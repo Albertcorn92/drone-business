@@ -20,7 +20,16 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run check
-      - run: npm run build
+      - name: Verify private jobs stay outside the web build
+        run: |
+          probe=client-jobs/test-drone-photos/local-only-probe.jpg
+          git check-ignore -q "$probe"
+          test -z "$(git ls-files client-jobs/)"
+          mkdir -p "$(dirname "$probe")"
+          echo "uao-private-fixture" > "$probe"
+          npm run build
+          test -z "$(find apps/web/dist -iname '*local-only-probe*' -o -name client-jobs)"
+          if grep -rFq 'uao-private-fixture' apps/web/dist; then exit 1; fi
       - run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/worker-build
         env:
           WRANGLER_SEND_METRICS: "false"

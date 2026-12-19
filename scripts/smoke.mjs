@@ -1,3 +1,4 @@
+import {checkPhotos} from './test-photos-check.mjs'
 import {brand} from '../packages/brand/brand.config.ts'
 import {operations,fitCheck} from './operations-check.mjs'
 import {renderCard} from './card.mjs'
@@ -128,6 +129,7 @@ try{
     const jpeg=await page.screenshot({type:'jpeg',quality:60})
     const metadata=Buffer.from('/+EAy0V4aWYAAElJKgAIAAAAAwAPAQIABQAAAIYAAABphwQAAQAAADIAAAAliAQAAQAAAFAAAAAAAAAAAgCaggUAAQAAAIsAAAAniAMAAQAAAH0AAAAAAAAABAABAAIAAgAAAE4AAAACAAUAAwAAAJMAAAADAAIAAgAAAFcAAAAEAAUAAwAAAKsAAAAAAAAARGVtbwABAAAAIAMAACsAAAABAAAAAwAAAAEAAAAAAAAAAQAAAEwAAAABAAAACQAAAAEAAAAAAAAAAQAAAA==','base64')
     const sample=Buffer.concat([jpeg.subarray(0,2),metadata,jpeg.subarray(2)])
+    await checkPhotos(sample,jpeg)
     await page.locator('input[multiple]').first().setInputFiles({name:'flight.jpg',mimeType:'image/jpeg',buffer:sample})
     await page.getByText('Photos & annotations (5)').waitFor()
     await page.locator('aside summary').click()

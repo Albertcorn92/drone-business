@@ -18,7 +18,7 @@ const details=[
 ]
 const workflow=[
   ['Airspace & mission review','We check the site, weather and flight restrictions, then request LAANC authorization where required and available.'],
-  ['On-site capture','After pilot, aircraft and site checks, the pilot uses consistent heights, angles and overlap for repeatable views.'],
+  ['On-site Part 107 capture','The pilot uses consistent heights, angles and overlap to capture high-resolution stills.'],
   ['EXIF tagging & annotation','We match available GPS and camera data to each photo and number areas for review.'],
   ['Deliverable handoff','Receive a branded PDF, offline interactive viewer and original high-resolution imagery, typically within 24–48 hours of capture.']
 ]
@@ -70,7 +70,7 @@ function Hero(){
         </div>
       </div>
       <FlightGraphic/>
-      <div className="telemetry spec"><span>Part 107 required</span><span>LAANC by site</span><span>Standard ≤ 400 ft AGL</span><span>{brand.area}</span></div>
+      <div className="telemetry spec"><span>FAA Part 107</span><span>LAANC by site</span><span>Standard ≤ 400 ft AGL</span><span>{brand.area}</span></div>
     </div>
   </section>
 }
@@ -164,7 +164,7 @@ function Quote(){
   return <section id="quote" className="pale">
     <Estimator disabled={busy} apply={apply}/>
     <div className="wrap split" id="quote-form">
-    <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. A request does not book a flight. Scheduling depends on pilot certification, aircraft registration, coverage, access, airspace and weather.</p></div>
+    <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. A request does not book a flight. Flight timing depends on access, airspace and weather.</p></div>
     <form ref={form} onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
       <fieldset disabled={busy}>
         {['Name','Company','Email or phone','Site address'].map(n=><label key={n} className="field">{n}<input name={n} required={n!=='Company'} maxLength={160}/></label>)}
