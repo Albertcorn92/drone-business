@@ -27,7 +27,7 @@ export function HeroPhoto({resetSample}:{resetSample:()=>void}){
   </div>
 }
 
-const number=(i:number)=>String(i+1).padStart(2,'0')
+const pad=(value:number)=>String(value).padStart(2,'0')
 function View({index,select}:{index:number;select?:()=>void}){
   const plate=roofViews[index]
   const [x,y,w,h]=plate.crop
@@ -51,7 +51,7 @@ export function Sample({index,setIndex}:{index:number;setIndex:(index:number)=>v
   const dialog=useRef<HTMLDialogElement>(null)
   const active=roofViews[index]
   const go=(step:number)=>setIndex((index+step+roofViews.length)%roofViews.length)
-  const count='Plate '+number(index)+' / '+number(roofViews.length)
+  const count='Plate '+pad(index+1)+' / '+pad(roofViews.length)
   const open=()=>dialog.current?.showModal()
   return <section id="sample-report" className="dark"><div className="wrap">
     <p className="spec kicker">Interactive sample report</p>
@@ -65,7 +65,7 @@ export function Sample({index,setIndex}:{index:number;setIndex:(index:number)=>v
       <div className="photoPane">
         <View index={index} select={open}/>
         <div className="photoCaption">
-          <span>{number(index)}　{active.name}</span>
+          <span>{pad(index+1)}　{active.name}</span>
           <button type="button" onClick={open} aria-label="Enlarge photo">
             <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75" fill="none"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg>
           </button>
@@ -76,7 +76,7 @@ export function Sample({index,setIndex}:{index:number;setIndex:(index:number)=>v
         <h3>Observations</h3>
         {roofViews.map((view,i)=><div className={'entry '+(index===i?'active':'')} key={view.name}>
           <button type="button" aria-pressed={index===i} onClick={()=>setIndex(i)}>
-            <span className="spec">{number(i)}</span>{view.zone}
+            <span className="spec">{pad(i+1)}</span>{view.zone}
             <span className="statusDot" style={{background:colors[view.severity]}}/>
           </button>
           {index===i&&<div className="note" aria-live="polite">

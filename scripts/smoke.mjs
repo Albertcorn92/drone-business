@@ -55,11 +55,13 @@ try{
     await page.locator('dialog.lightbox[open]').waitFor()
     await page.keyboard.press('ArrowRight')
     await page.locator('dialog.lightbox [data-mark="2"]').waitFor()
+    assert.equal(await page.locator('.lightHead .spec').textContent(),'Plate 03 / 03')
     await page.keyboard.press('Escape')
     await page.locator('dialog.lightbox').waitFor({state:'hidden'})
     await page.locator('.target').click()
     await page.locator('.photoPane [data-mark="0"]').waitFor()
     await page.locator('.note').waitFor()
+    assert.equal(await page.locator('.indexHead .spec').textContent(),'Plate 01 / 03')
     for(const width of [1440,1024,820,390,375,320]){
       await page.setViewportSize({width,height:850})
       await page.evaluate(()=>document.fonts.ready)

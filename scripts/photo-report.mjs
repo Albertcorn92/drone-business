@@ -44,12 +44,38 @@ export async function photoReport(browser,studioURL){
     await page.locator('.drawing img').waitFor()
     await page.getByRole('button',{name:'Preview & Export PDF'}).click()
     await page.locator('.sheet').first().waitFor()
+    // The public sample uses one fixed aspect ratio and has no EXIF. Give the
+    // photo the full print width and explain its source in place of empty fields.
+    await page.addStyleTag({content:`
+      .sheet .coverImg,.sheet .frame{height:auto;aspect-ratio:8/5}
+      .sheet .frame>div{width:100%!important}
+      .sheetBody>.cells dd{font-family:inherit;font-size:12px;line-height:1.5}
+    `})
     await page.evaluate(async()=>{
+      const grids=document.querySelectorAll('.sheetBody>.cells')
+      if(grids.length!==3)throw Error('Check public sample plate layout')
+      grids.forEach((grid,i)=>{
+        const values=[
+          ['View',i===0?'Reference photograph':'Detail from Plate 01'],
+          ['Photo credit','Paragon Exterior / Unsplash'],
+          ['Camera metadata','Unavailable for this sample']
+        ]
+        grid.replaceChildren(...values.map(([label,value])=>{
+          const cell=document.createElement('div')
+          const term=document.createElement('dt'),description=document.createElement('dd')
+          term.textContent=label
+          description.textContent=value
+          cell.append(term,description)
+          return cell
+        }))
+      })
       await document.fonts.ready
       for(const img of document.images)await img.decode()
     })
     assert.equal(await page.locator('.sheet').count(),5)
     assert.equal(await page.locator('.sheet [data-mark]').count(),3)
+    assert(await page.locator('.sheet').evaluateAll(sheets=>sheets.every(sheet=>
+      sheet.querySelector('.sheetBody').getBoundingClientRect().bottom<=sheet.querySelector('.folio').getBoundingClientRect().top)))
     const pdf=await page.pdf({path:'review/roof-sample.pdf',preferCSSPageSize:true,printBackground:true})
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,5)
   }finally{await page.close()}
