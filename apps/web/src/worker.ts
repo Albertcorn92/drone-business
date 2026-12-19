@@ -56,6 +56,7 @@ export async function quote(req:Request,env:Partial<Env>,send:typeof fetch=fetch
   const text=[subject,'',...Object.entries(fields).map(([k,v])=>k+' — '+v)].join('\n')
   const headers:Record<string,string>={'Content-Type':'application/json','Accept':'application/json'}
   let url:string,body:object
+  let formspree=false
   const email=Boolean(env.RESEND_API_KEY&&env.QUOTE_TO_EMAIL)
   if(email){
     url='https://api.resend.com/emails'
@@ -67,7 +68,18 @@ export async function quote(req:Request,env:Partial<Env>,send:typeof fetch=fetch
     try{hook=new URL(env.QUOTE_WEBHOOK_URL)}catch{return reply(503,"unconfigured")}
     if(!hook||hook.protocol!=='https:'||hook.username||hook.password)return reply(503,'unconfigured')
     url=hook.href
-    if(hook.hostname==='hooks.slack.com'){
+    if(hook.hostname==='formspree.io'){
+      if(!/^\/f\/[a-z0-9_-]+\/?$/i.test(hook.pathname))return reply(503,'unconfigured')
+      formspree=true
+      // Only pass the site's origin for Formspree's domain check, never visitor headers.
+      headers.Referer=new URL(req.url).origin+'/'
+      const {Name,Company,Access,'Email or phone':sender,...scope}=fields
+      body={
+        subject,name:Name,company:Company,
+        ...(phone?{phone:sender}:{email:sender}),
+        ...scope,message:Access||fields.Service+' at '+fields['Site address']
+      }
+    }else if(hook.hostname==='hooks.slack.com'){
       body={blocks:[{type:'section',text:{type:'plain_text',text}}]}
     }else if(['discord.com','discordapp.com'].includes(hook.hostname)){
       body={embeds:[{description:text}],allowed_mentions:{parse:[]}}
@@ -75,7 +87,14 @@ export async function quote(req:Request,env:Partial<Env>,send:typeof fetch=fetch
   }else return reply(503,'unconfigured')
   try{
     const result=await send(url,{method:'POST',body:JSON.stringify(body),headers,redirect:'error',signal:AbortSignal.timeout(9000)})
+    if(formspree&&result.status===429)return reply(429,'rate_limited')
     if(!result.ok)return reply(502,'provider_error')
+    if(formspree){
+      // Formspree returns a JSON acknowledgement. Never navigate to a provider URL.
+      const ack=await result.json() as {next?:unknown;ok?:unknown;error?:unknown;errors?:unknown}
+      if(!ack||ack.error||ack.errors||ack.ok===false||
+        (ack.ok!==true&&typeof ack.next!=='string'))return reply(502,'provider_error')
+    }
     if(email){
       const accepted=await result.json() as {id?:string}
       if(!accepted?.id)return reply(502,'provider_error')

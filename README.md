@@ -98,7 +98,10 @@ In **Workers & Pages → upstate-aerial-ops → Settings → Variables and Secre
 | Delivery option | Worker secrets |
 | --- | --- |
 | Resend | `RESEND_API_KEY` for sending and `QUOTE_TO_EMAIL` for the monitored inbox. For production also set `QUOTE_FROM_EMAIL` to a sender on your verified Resend domain. Without a sender the Worker uses Resend’s testing address `onboarding@resend.dev` for testing with your own Resend account inbox. |
-| Webhook | `QUOTE_WEBHOOK_URL` with the complete private HTTPS endpoint. Slack incoming hooks and Discord webhooks get platform-specific payloads. Formspree and other JSON endpoints get the quote fields. Use an approved private destination for contact and site details. |
+| Formspree | Set `QUOTE_WEBHOOK_URL` to the form’s full HTTPS endpoint from **Integration**. Confirm the notification inbox in Formspree. Leave `RESEND_API_KEY` unset. |
+| Other webhooks | `QUOTE_WEBHOOK_URL` with the complete private HTTPS endpoint. Slack incoming hooks and Discord webhooks get platform-specific payloads. Other JSON endpoints get the quote fields. Use an approved private destination for contact and site details. |
+
+The React quote form submits only to `/api/quote`. The Worker forwards validated fields to Formspree as JSON. A visitor email sets the [reply address](https://help.formspree.io/articles/building-your-form/special-fields), while phone-only requests use `phone`. The Worker adds a subject and passes site details, estimator choices and access notes. An unconfirmed response keeps the email and copy options available.
 
 When both Resend keys are present, Resend takes priority. A failed delivery attempt does not retry through another service. The Worker accepts JSON up to 12 KiB, checks the contact and site fields, looks for a blank honeypot and requires 1.8 seconds on the page. These are basic spam checks. Add Cloudflare rate limiting for the POST route if needed. The handler does not keep a quote database.
 

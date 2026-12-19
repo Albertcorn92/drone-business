@@ -142,6 +142,7 @@ function Quote(){
   }
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
+    if(busy)return
     const {website,...fields}=Object.fromEntries(new FormData(event.currentTarget))
     const json=JSON.stringify(fields,null,2)
     setBusy(true);setPayload('');setStatus('')
@@ -156,6 +157,8 @@ function Quote(){
       if(result?.code==='invalid_fields'){setStatus('Check your name, site address and email or phone number.');return}
       if([404,405].includes(response.status)||result?.code==='unconfigured'){
         setStatus('Online delivery is unavailable. Nothing was sent.')
+      }else if(result?.code==='rate_limited'){
+        setStatus('Too many requests. Try again later or use the email option below.')
       }else setStatus('Delivery could not be confirmed. Keep a copy of your request.')
     }catch{setStatus('Delivery could not be confirmed. Keep a copy of your request.')}
     finally{setBusy(false)}
@@ -165,9 +168,12 @@ function Quote(){
     <Estimator disabled={busy} apply={apply}/>
     <div className="wrap split" id="quote-form">
     <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. A request does not book a flight. Flight timing depends on access, airspace and weather.</p></div>
-    <form ref={form} onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
+    <form ref={form} method="post" action="/api/quote" aria-busy={busy} onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
       <fieldset disabled={busy}>
-        {['Name','Company','Email or phone','Site address'].map(n=><label key={n} className="field">{n}<input name={n} required={n!=='Company'} maxLength={160}/></label>)}
+        <label className="field">Name<input name="Name" autoComplete="name" required maxLength={160}/></label>
+        <label className="field">Company<input name="Company" autoComplete="organization" maxLength={160}/></label>
+        <label className="field">Email or phone<input name="Email or phone" autoCapitalize="none" spellCheck={false} required maxLength={160}/></label>
+        <label className="field">Site address<input name="Site address" required maxLength={160}/></label>
         <label className="trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label>
         <label className="field">Service category<select id="category" name="Service">{[...services,'Thermal interest list only'].map(n=><option key={n}>{n}</option>)}</select></label>
         <label className="field">Cadence<select name="Cadence">{[...cadence,'Weekly','Other recurring'].map(n=><option key={n}>{n}</option>)}</select></label>

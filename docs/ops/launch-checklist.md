@@ -19,11 +19,15 @@ In the Worker's **Settings → Variables and Secrets → Add**, select **Secret*
 
 ### A. Formspree for live requests without a domain
 
-- [ ] Verify upstateaerialops@gmail.com in [Formspree](https://formspree.io/). Create **New Form → Upstate Aerial Ops Quotes**. Check that email notifications go to that inbox. Copy the endpoint from **Integration**. Remove any Resend secrets from this Worker because Resend takes precedence.
+- [ ] Verify upstateaerialops@gmail.com in [Formspree](https://formspree.io/). Open the existing form, check its notification inbox and copy the full endpoint from **Integration**.
+- [ ] Set the Worker secret named `QUOTE_WEBHOOK_URL` to the full URL below with your form ID. Leave the Resend API key unset for this Worker. A configured Resend key and recipient take priority.
+- [ ] Check the form settings. If domain restrictions are enabled, allow the hostname serving the quote page. This integration submits JSON through the Worker and does not display a Formspree CAPTCHA challenge.
 
 ```dotenv
 QUOTE_WEBHOOK_URL=https://formspree.io/f/<FORM_ID>
 ```
+
+After deploying, submit a test request with an email. Check that the notification has the visitor’s reply address and includes site, scope and access notes. Repeat with a phone number and confirm it appears as the contact. If delivery is uncertain, check the submissions list before retrying.
 
 ### B. Resend sandbox for testing only
 
