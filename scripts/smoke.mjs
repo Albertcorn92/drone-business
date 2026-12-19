@@ -92,6 +92,16 @@ try{
     const png=await page.screenshot()
     await page.locator('input[multiple]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:png})
     await page.getByText('Photos & annotations (4)').waitFor()
+    // Synthetic APP1 EXIF segment in a browser-generated JPEG. No client imagery.
+    const jpeg=await page.screenshot({type:'jpeg',quality:60})
+    const metadata=Buffer.from('/+EAy0V4aWYAAElJKgAIAAAAAwAPAQIABQAAAIYAAABphwQAAQAAADIAAAAliAQAAQAAAFAAAAAAAAAAAgCaggUAAQAAAIsAAAAniAMAAQAAAH0AAAAAAAAABAABAAIAAgAAAE4AAAACAAUAAwAAAJMAAAADAAIAAgAAAFcAAAAEAAUAAwAAAKsAAAAAAAAARGVtbwABAAAAIAMAACsAAAABAAAAAwAAAAEAAAAAAAAAAQAAAEwAAAABAAAACQAAAAEAAAAAAAAAAQAAAA==','base64')
+    const sample=Buffer.concat([jpeg.subarray(0,2),metadata,jpeg.subarray(2)])
+    await page.locator('input[multiple]').setInputFiles({name:'flight.jpg',mimeType:'image/jpeg',buffer:sample})
+    await page.getByText('Photos & annotations (5)').waitFor()
+    await page.locator('aside summary').click()
+    for(const [field,value] of [['Latitude','43.050000'],['Longitude','-76.150000'],['ISO','125'],['Camera make','Demo'],['Exposure (s)','1/800']]){
+      assert.equal(await page.getByLabel(field,{exact:true}).inputValue(),value)
+    }
     page.once('dialog',d=>d.accept())
     await page.locator('input[accept=".json"]').setInputFiles({name:'test.uao.json',mimeType:'application/json',buffer})
     await page.getByText('Photos & annotations (3)').waitFor()

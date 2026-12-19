@@ -58,11 +58,11 @@ export function FlightGraphic(){
       <Rotor x={148} y={232}/><Rotor x={635} y={264} size={1.12}/>
     </g>
     <g stroke="#89bfff" opacity=".9">
-      <path d="M320 420v34l-47 42h-98M629 225l42-43h79M162 188l-35-43H52"/>
-      <circle cx="320" cy="420" r="3" fill="#4698ff"/><circle cx="629" cy="225" r="3"/><circle cx="162" cy="188" r="3"/>
+      <path d="M320 420v34l-47 42h-98M638 125l38-40h74M162 188l-35-43H52"/>
+      <circle cx="320" cy="420" r="3" fill="#4698ff"/><circle cx="638" cy="125" r="3"/><circle cx="162" cy="188" r="3"/>
     </g>
     <g fill="#c0d5ef" fontSize="12" fontFamily="var(--mono)" letterSpacing="1.6">
-      <text x="52" y="135">UAS / 01</text><text x="678" y="171">VLOS</text><text x="175" y="518">3-AXIS GIMBAL</text>
+      <text x="52" y="135">UAS / 01</text><text x="682" y="75">VLOS</text><text x="175" y="518">3-AXIS GIMBAL</text>
     </g>
   </svg>
 }

@@ -2,7 +2,7 @@ name: Verify both applications
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', '.github/workflows/**']
+    paths-ignore: ['**.md']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -24,7 +24,7 @@ jobs:
       - run: node scripts/smoke.mjs
         env:
           CHROME_BIN: /usr/bin/google-chrome
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: build-review

@@ -93,4 +93,4 @@ footer p{margin-top:12px}
  .steps{grid-template-columns:1fr}.steps h3{margin:12px 0}
  .split dl>div{grid-template-columns:1fr;gap:6px}.readings{font-size:10px}
 }
-@media(max-width:390px){header .btn{font-size:11px;padding:0 7px}.wordmark{font-size:14px}.hero .btn{font-size:12px;padding:0 8px}.hero .btn svg{display:none}}
+@media(max-width:390px){header .btn{font-size:11px;padding:0 7px}.wordmark{font-size:14px}h1{font-size:9.8vw}.hero .btn{font-size:12px;padding:0 8px}.hero .btn svg{display:none}}

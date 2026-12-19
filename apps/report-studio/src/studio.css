@@ -32,7 +32,7 @@ nav span{font-size:13px}
 .controls{font-size:13px;margin-bottom:15px;gap:12px}
 .controls strong{margin-right:auto;font-weight:600;overflow-wrap:anywhere}
 .controls button:hover{text-decoration:underline}
-.danger{color:#a13a30;font-size:13px;text-align:left}
+.danger{grid-column:1/-1;color:#a13a30;font-size:13px;text-align:left}
 .editor{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
 .room{background:#11151a;border-radius:10px;overflow:hidden;color:white}
 .tools,.numberList{display:flex;align-items:center;gap:7px;flex-wrap:wrap}

@@ -8,7 +8,7 @@ export function Plate({photo,offset=0,selected=-1,onPick,draft}:{
   const scale=Math.min(1,h/500)
   return <div style={{position:'relative',aspectRatio:photo.aspect,width:'100%'}}>
     <img src={photo.src} alt={photo.name} draggable={false} style={{width:'100%',height:'100%',display:'block'}}/>
-    <svg viewBox={'0 0 1000 '+h} style={{position:'absolute',inset:0,width:'100%',height:'100%',overflow:'visible'}}>
+    <svg viewBox={'0 0 1000 '+h} style={{position:'absolute',inset:0,width:'100%',height:'100%',overflow:'hidden'}}>
       {(draft?[...photo.marks,draft]:photo.marks).map((m,i)=>{
         const x=m.x*10,y=m.y*h/100,X=m.endX*10,Y=m.endY*h/100
         const c=colors[m.severity], r=21*scale
