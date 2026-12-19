@@ -61,6 +61,7 @@ export async function quote(req:Request,env:Partial<Env>,send:typeof fetch=fetch
   if(email){
     url='https://api.resend.com/emails'
     headers.Authorization='Bearer '+env.RESEND_API_KEY
+    headers['User-Agent']='upstate-aerial-ops/1.0'
     body={from:env.QUOTE_FROM_EMAIL||'onboarding@resend.dev',to:[env.QUOTE_TO_EMAIL],subject,text,
       ...(isEmail(contact)?{reply_to:contact}:{})}
   }else if(env.QUOTE_WEBHOOK_URL){
@@ -86,9 +87,12 @@ export async function quote(req:Request,env:Partial<Env>,send:typeof fetch=fetch
     }else body=fields
   }else return reply(503,'unconfigured')
   try{
-    const result=await send(url,{method:'POST',body:JSON.stringify(body),headers,redirect:'error',signal:AbortSignal.timeout(9000)})
+    const result=await send(url,{method:'POST',body:JSON.stringify(body),headers,redirect:'manual',signal:AbortSignal.timeout(9000)})
     if(formspree&&result.status===429)return reply(429,'rate_limited')
-    if(!result.ok)return reply(502,'provider_error')
+    if(!result.ok){
+      console.error('quote_upstream_status',result.status)
+      return reply(502,'provider_error')
+    }
     if(formspree){
       // Formspree returns a JSON acknowledgement. Never navigate to a provider URL.
       const ack=await result.json() as {next?:unknown;ok?:unknown;error?:unknown;errors?:unknown}
@@ -100,7 +104,10 @@ export async function quote(req:Request,env:Partial<Env>,send:typeof fetch=fetch
       if(!accepted?.id)return reply(502,'provider_error')
     }
     return reply(200,'sent')
-  }catch{return reply(502,'provider_error')}
+  }catch(error){
+    console.error('quote_upstream_error',error instanceof Error?error.name:'unknown')
+    return reply(502,'provider_error')
+  }
 }
 
 export default {
