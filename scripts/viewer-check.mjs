@@ -26,6 +26,16 @@ export async function verifyViewer(page,browser,comparison=false){
     await client.locator('article:visible input[type=range]').fill('25')
     assert.equal(await client.locator('article:visible .media').evaluate(el=>el.style.getPropertyValue('--split')),'25%')
   }else{
+    await client.evaluate(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})
+      window.print=()=>{window.didPrint=true}
+    })
+    await client.getByRole('button',{name:'Copy Findings Summary'}).click()
+    const copied=await client.evaluate(()=>window.copied)
+    assert(copied.includes('Plate 3')&&copied.includes('Ponding near RTU curb')&&copied.includes('43.04810')&&copied.includes('Visual documentation only'))
+    await client.getByRole('button',{name:'Print / Save PDF'}).click()
+    assert(await client.evaluate(()=>window.didPrint))
+    await client.pdf({path:'review/offline-print.pdf',preferCSSPageSize:true,printBackground:true})
     await client.screenshot({path:'review/viewer.png',fullPage:true})
     await client.setViewportSize({width:390,height:844})
     assert(await client.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

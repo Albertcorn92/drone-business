@@ -18,9 +18,15 @@ export type Photo = Capture & {
   marks:Mark[]
   comparison?:{prior:Capture; priorDate:string; currentDate:string}
 }
+export function freshBilling(){
+  return {
+    items:[{description:'',qty:'1',rate:''}],travel:'',priority:'',tax:false,taxRate:'',
+    terms:'Due on receipt',instructions:brand.paymentInstructions,media:''
+  }
+}
 export function blank(id:string) {
   return {
-    version:2, compact:false, demo:false, id, title:'Aerial visual documentation', service:services[0],
+    version:3, duration:'', billing:freshBilling(), compact:false, demo:false, id, title:'Aerial visual documentation', service:services[0],
     client:'', organization:'', address:'', date:new Date().toLocaleDateString('sv-SE'),
     pilot:'', certificate:brand.certificate, aircraft:'', registration:'',
     weather:'', wind:'', visibility:'', maxAltitude:'', temperature:'', laanc:'', summary:'', overview:'',
@@ -28,6 +34,11 @@ export function blank(id:string) {
   }
 }
 export type Job = ReturnType<typeof blank>
+export function upgrade(j:Job){
+  if(j?.version===1)Object.assign(j,{version:2,compact:false,maxAltitude:'',temperature:''})
+  if(j?.version===2)Object.assign(j,{version:3,duration:'',billing:freshBilling()})
+  return j
+}
 
 // Three views of a single fictional roof. Self-contained SVG keeps demo exports portable.
 function roof(view:string){
@@ -77,7 +88,7 @@ export function demoJob():Job {
   return {...blank(initials+'-2026-DEMO'),demo:true,title:'Commercial Flat Roof Visual Documentation',
     client:'Alex Taylor',organization:'Example Facilities Group',address:'100 Example Plaza, Syracuse, NY',
     date:'2026-09-18',pilot:'Demo pilot',certificate:'SAMPLE',aircraft:'Mavic 3E',registration:'SAMPLE',
-    weather:'Clear, dry',wind:'6 mph NW',visibility:'10 SM',maxAltitude:'180 ft AGL',temperature:'65 °F',laanc:'Simulated only · DEMO-0918',
+    duration:'24',weather:'Clear, dry',wind:'6 mph NW',visibility:'10 SM',maxAltitude:'180 ft AGL',temperature:'65 °F',laanc:'Simulated only · DEMO-0918',
     summary:'Three visible conditions are marked for facilities review. Start with the north edge flashing on plate 02. The photographs do not establish the cause or extent of any condition.',
     overview:'The overview faces north. Detail views show the north parapet and east scupper. No interior access or materials testing was performed.',
     cover:'0',photos:views.map((v,i)=>({

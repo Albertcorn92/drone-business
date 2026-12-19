@@ -43,6 +43,8 @@
     plate.querySelector('.total').textContent=plates.length
     const media=plate.querySelector('.media')
     media.dataset.max=parseFloat(media.style.maxWidth)
+    media.style.setProperty("--printWidth",Math.floor(Number(media.dataset.max)/65*370)+"px")
+    media.style.setProperty("--ratio",String(Number(media.dataset.max)/65))
     const slider=plate.querySelector('input[type=range]')
     if(slider)slider.oninput=()=>media.style.setProperty('--split',slider.value+'%')
     const port=plate.querySelector('.viewport')
@@ -68,6 +70,39 @@
     byId('marks').textContent=off?'Annotations off':'Annotations on'
     byId('marks').setAttribute('aria-pressed',String(!off))
   }
+  byId('copy').onclick=async()=>{
+    const rows=plates.flatMap((plate,i)=>{
+      const gps=plate.querySelector('code')?.textContent||'unavailable'
+      return [...plate.querySelectorAll('.finding')].map(finding=>{
+        const {number,zone}=finding.dataset
+        const priority=finding.querySelector('span').textContent
+        const note=finding.querySelector('p').textContent
+        return number+'. '+priority+' | Plate '+(i+1)+' | '+(zone||'Observation')+'\n'+note+'\nApproximate camera GPS '+gps
+      })
+    })
+    const text=[document.querySelector('h1').textContent,...(rows.length?rows:['No findings recorded.']),
+      document.querySelector('.label').textContent,document.querySelector('footer').firstChild.textContent].join('\n\n')
+    const manual=byId('manual')
+    manual.hidden=true
+    try{
+      await navigator.clipboard.writeText(text)
+      byId('feedback').textContent='All findings copied.'
+    }catch{
+      manual.hidden=false
+      manual.value=text
+      manual.focus()
+      manual.select()
+      byId('feedback').textContent='Copy the selected text below.'
+    }
+  }
+  byId('print').onclick=()=>window.print()
+  let wasOpen=false
+  window.addEventListener('beforeprint',()=>{
+    const details=document.querySelector('details')
+    wasOpen=details.open
+    details.open=true
+  })
+  window.addEventListener('afterprint',()=>{document.querySelector('details').open=wasOpen})
   priority.onchange=filter
   choose(0)
   filter()

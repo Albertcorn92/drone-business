@@ -1,5 +1,5 @@
 import exifr from 'exifr'
-import {blank,demoJob,initials,labels,type Job,type Photo,type Capture,type Telemetry,type Mark} from '@ops/brand'
+import {upgrade,blank,demoJob,initials,labels,type Job,type Photo,type Capture,type Telemetry,type Mark} from '@ops/brand'
 
 export function newJob(){
   const year=new Date().getFullYear(), key='job-sequence-'+year
@@ -10,7 +10,7 @@ export function newJob(){
   }catch{ /* unique fallback for restricted storage */ }
   return blank(initials+'-'+year+'-'+serial)
 }
-export type Quality='standard'|'high'
+export type Quality='standard'|'high'|'email'
 export function describe(p:Capture){
   const kb=Math.round((p.bytes??new Blob([p.src]).size)/1024)
   return [p.resolution,kb>1024?(kb/1024).toFixed(1)+' MB':kb+' KB'].filter(Boolean).join(' · ')
@@ -89,11 +89,13 @@ function validMark(m:Mark){
     [0,1,2].includes(m.severity)&&typeof m.zone==='string'&&typeof m.note==='string'
 }
 export async function parseProject(text:string){
-  const job:Job=JSON.parse(text)
-  if(job?.version===1)Object.assign(job,{version:2,compact:false,maxAltitude:'',temperature:''})
+  const job=upgrade(JSON.parse(text))
   const base=blank('')
   const fail=()=>{throw Error('Invalid or incompatible project file.')}
-  if(!job||job.version!==2||!Array.isArray(job.photos)||Object.keys(base).some(k=>typeof job[k as keyof Job]!==typeof base[k as keyof Job]))fail()
+  if(!job||job.version!==3||!Array.isArray(job.photos)||Object.keys(base).some(k=>typeof job[k as keyof Job]!==typeof base[k as keyof Job]))fail()
+  const b=job.billing
+  if(!b||Object.keys(base.billing).some(k=>typeof b[k as keyof typeof b]!==typeof base.billing[k as keyof typeof b])||
+     !Array.isArray(b.items)||!b.items.every(item=>item&&[item.description,item.rate,item.qty].every(v=>typeof v==='string')))fail()
   const seen=new Set<string>()
   const examples=demoJob().photos.map(p=>p.src)
   async function validate(p:Capture){

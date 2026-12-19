@@ -1,13 +1,14 @@
-import type {Job,Capture} from '@ops/brand'
+import {upgrade,type Job,type Capture} from '@ops/brand'
 
 // Large, immutable image data is separate from the frequently changing notes.
 let connection:Promise<IDBDatabase>
 function connect(){
   return connection??=new Promise<IDBDatabase>((resolve,reject)=>{
-    const req=indexedDB.open('flight-studio',2)
+    const req=indexedDB.open('flight-studio',3)
     req.onupgradeneeded=()=>{
       if(!req.result.objectStoreNames.contains('jobs'))req.result.createObjectStore('jobs')
-      req.result.createObjectStore('images')
+      if(!req.result.objectStoreNames.contains('images'))req.result.createObjectStore('images')
+      req.result.createObjectStore('flights',{keyPath:'key'})
     }
     req.onsuccess=()=>resolve(req.result)
     req.onerror=()=>reject(req.error)
@@ -25,14 +26,14 @@ export async function loadDraft(){
     tx.oncomplete=()=>{
       const j:Job|undefined=job.result
       if(!j)return resolve(undefined)
-      if(j.version===1)return resolve({...j,version:2,maxAltitude:'',temperature:'',compact:false})
+      if(j.version===1)return resolve(upgrade(j))
       previous=new Map(keys.result.map((k,i)=>[String(k),values.result[i]]))
       for(const p of j.photos){
         p.src=previous.get(p.id)??''
         if(p.comparison)p.comparison.prior.src=previous.get(p.comparison.prior.id)??''
         if(!p.src||(p.comparison&&!p.comparison.prior.src))return reject(Error('Missing image'))
       }
-      resolve(j)
+      resolve(upgrade(j))
     }
   })
 }
@@ -62,4 +63,14 @@ export function saveDraft(job:Job){
   const result=queued.then(()=>write(job))
   queued=result.catch(()=>{})
   return result
+}
+
+export async function flightTable<T>(action:(table:IDBObjectStore)=>IDBRequest<T>,write=false){
+  const db=await connect()
+  return new Promise<T>((resolve,reject)=>{
+    const tx=db.transaction('flights',write?'readwrite':'readonly')
+    const req=action(tx.objectStore('flights'))
+    tx.oncomplete=()=>resolve(req.result)
+    tx.onabort=()=>reject(tx.error)
+  })
 }

@@ -8,7 +8,7 @@ export async function renderCard(browser,url){
     .hero{height:630px}
     .hero .wrap{width:90%;height:100%}
     .heroText{padding:175px 0 0;width:54%}
-    .heroText h1{font-size:70px;line-height:1.02;margin:24px 0}
+    .heroText h1{font-size:64px;line-height:1.02;margin:24px 0}
     .heroText .lede{font-size:23px;line-height:1.4;max-width:490px}
     .heroText .wordmark{position:absolute;top:54px;left:0;font-size:28px}
     .wordmark svg{width:54px;height:43px}

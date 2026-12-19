@@ -7,13 +7,17 @@ import {Editor} from './Editor'
 import {Report} from './Report'
 import './studio.css'
 import './print.css'
+import './ops.css'
+import {Billing,Invoice} from './Billing'
+import {FlightLog,saveMission} from './FlightLog'
+import {Meter,megabytes} from './Meter'
 
 document.title='Report Studio | '+brand.name
 const sections=[
   ['Project',[['id','Job ID'],['title','Report title'],['service','Service type']]],
   ['Client & site',[['client','Client name'],['organization','Organization'],['address','Property address']]],
   ['Pilot & aircraft',[['date','Flight date'],['pilot','Pilot name'],['certificate','FAA Part 107 certificate #'],['aircraft','Aircraft model'],['registration','FAA registration #']]],
-  ['Flight log',[['weather','Weather'],['wind','Wind speed'],['visibility','Visibility'],['maxAltitude','Max altitude (AGL)'],['temperature','Temperature (optional)'],['laanc','LAANC / authorization reference']]],
+  ['Flight log',[['weather','Weather'],['wind','Wind speed'],['visibility','Visibility'],['maxAltitude','Max altitude (AGL)'],['temperature','Temperature (optional)'],['duration','Flight duration (min)'],['laanc','LAANC / authorization reference']]],
   ['Report notes',[['summary','Executive summary'],['overview','Site overview notes']]]
 ] as const
 function Mission({job,update}:{job:Job;update:(patch:Partial<Job>)=>void}){
@@ -22,14 +26,14 @@ function Mission({job,update}:{job:Job;update:(patch:Partial<Job>)=>void}){
     {fields.map(([key,label])=><label key={key} className="field">{label}
       {key==='service'?<select value={job.service} onChange={e=>update({service:e.target.value})}>{services.map(s=><option key={s}>{s}</option>)}</select>:
       key==='summary'||key==='overview'?<textarea value={job[key]} rows={5} maxLength={3000} onChange={e=>update({[key]:e.target.value})}/>:
-      <input type={key==='date'?'date':'text'} maxLength={key==='address'?130:80} value={job[key]} onChange={e=>update({[key]:e.target.value})}/>}
+      <input type={key==='date'?'date':key==='duration'?'number':'text'} min={key==='duration'?1:undefined} maxLength={key==='address'?130:80} value={job[key]} onChange={e=>update({[key]:e.target.value})}/>}
     </label>)}</div>
   </section>)}</div>
 }
 function App({initial,storageError}:{initial:Job;storageError:boolean}){
   const [job,set]=useState(initial)
   const [saving,status]=useState(storageError?'Storage unavailable · save a file':'Local draft')
-  const [screen,show]=useState<'mission'|'photos'|'preview'>('mission')
+  const [screen,show]=useState<'mission'|'photos'|'preview'|'billing'|'log'>('mission')
   const [index,select]=useState(0)
   const [busy,wait]=useState(false),[message,tell]=useState('')
   const [quality,qualitySet]=useState<Quality>('standard')
@@ -46,7 +50,7 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
   const update=(patch:Partial<Job>)=>set(prev=>({...prev,...patch}))
   function replace(next:Job){
     const empty=blank(job.id)
-    if((job.photos.length||Object.keys(empty).some(key=>key!=='photos'&&job[key as keyof Job]!==empty[key as keyof Job]))
+    if((job.photos.length||Object.keys(empty).some(key=>key!=='photos'&&JSON.stringify(job[key as keyof Job])!==JSON.stringify(empty[key as keyof Job])))
       &&!confirm('Replace the current local draft? Save a project file first to keep it.'))return
     set(next);show(next.demo?'photos':'mission');select(0);tell('')
   }
@@ -85,7 +89,12 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
   }
   async function interactive(){
     wait(true)
-    try{const {exportViewer}=await import('./Viewer');exportViewer(job);tell('Interactive report prepared. Review the file before sharing.')}
+    tell('Preparing interactive report on this device…')
+    try{
+      const {exportViewer}=await import('./Viewer')
+      const size=await exportViewer(job,quality==='email')
+      tell('Interactive report prepared · '+megabytes(size)+'. Review the file before sharing.')
+    }
     catch{tell('Could not generate the viewer. Save your project and try a smaller batch.')}
     finally{wait(false)}
   }
@@ -106,10 +115,11 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
       <div><Logo/><span>Report Studio</span></div>
       <div><small role="status">{saving}</small>
       <details className="settings"><summary>Studio settings</summary><div>
-        <label className="field">New photo quality<select disabled={busy} value={quality} onChange={e=>qualitySet(e.target.value as Quality)}>
+        <label className="field">Photo & export quality<select disabled={busy} value={quality} onChange={e=>qualitySet(e.target.value as Quality)}>
           <option value="standard">Standard · 2000px / 85% JPEG</option>
+          <option value="email">Email-Safe (&lt;20 MB)</option>
           <option value="high">High · 3000px / 92% JPEG</option>
-        </select></label><p>Long edge limit for new imports. Keep originals separately for client handoff.</p>
+        </select></label><p>Email-Safe uses Standard for new photos and fits existing images to the HTML budget at export. PDF and saved photos are unchanged.</p>
       </div></details>
       <button disabled={busy} onClick={()=>replace(newJob())}>New job</button>
       <button disabled={busy} onClick={()=>file.current?.click()}>Load project file</button>
@@ -126,14 +136,25 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
           <button disabled={busy} className="btn primary" onClick={()=>show('preview')}>Preview & Export PDF</button>}
         </div>
       </div>
+      <Meter job={job} email={quality==='email'}/>
       <nav><button aria-pressed={screen==='mission'} onClick={()=>show('mission')}>Mission details</button>
         <button aria-pressed={screen==='photos'} onClick={()=>show('photos')}>Photos & annotations ({photos.length})</button>
+        <button aria-pressed={screen==='billing'} onClick={()=>{show('billing');tell('')}}>Handoff & Billing</button>
+        <button aria-pressed={screen==='log'} onClick={()=>{show('log');tell('')}}>Flight Log</button>
         <label className="layout">Print layout<select value={job.compact?'compact':'detail'} onChange={e=>update({compact:e.target.value==='compact'})}>
           <option value="detail">1-Up Detailed Plates</option><option value="compact">2-Up Compact Plates</option>
         </select></label>
         {preview&&<span>US Letter · 100% scale · Disable browser headers and footers</span>}</nav>
       {message&&<p role="alert">{message}</p>}
-      {screen==='mission'&&<Mission job={job} update={update}/>}
+      {screen==='mission'&&<>
+        <div className="opsHeading" style={{marginBottom:14}}>
+          <span className="spec">Mission & flight record</span>
+          <button className="btn" disabled={busy} onClick={async()=>{wait(true);tell(await saveMission(job));wait(false)}}>Save to Local Flight Log</button>
+        </div>
+        <Mission job={job} update={update}/>
+      </>}
+      {screen==='billing'&&<Billing job={job} change={billing=>update({billing})}/>}
+      {screen==='log'&&<FlightLog/>}
       {screen==='photos'&&<>
         <button className="drop" disabled={busy} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();add(Array.from(e.dataTransfer.files))}} onClick={()=>input.current?.click()}>
           + Drop photos or browse <span>JPEG / PNG · Files stay on this device</span></button>
@@ -164,6 +185,7 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
       </>}
       {preview&&(!photos.length||!job.client||!job.pilot||!job.address||photos.some(p=>p.marks.some(m=>!m.zone||!m.note)))&&<p role="alert">Draft has missing client, pilot, address, photo or finding details. Review before sharing.</p>}
     </main>
+    {screen==='billing'&&<Invoice job={job}/>}
     {preview&&<Report job={job}/>}
     <footer className="no-print">Local storage only · Save a project file before clearing browser data or switching devices. {brand.disclaimer}</footer>
   </>

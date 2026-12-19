@@ -1,3 +1,4 @@
+import {operations,fitCheck} from './operations-check.mjs'
 import {renderCard} from './card.mjs'
 import {metadata} from './worker-check.mjs'
 import {checkQuote,checkCommercial,checkLargeBatch} from './commercial-check.mjs'
@@ -87,7 +88,7 @@ try{
       s.querySelector('.sheetBody').getBoundingClientRect().bottom<=s.querySelector('.folio').getBoundingClientRect().top)))
     const pdf=await page.pdf({path:'review/sample.pdf',preferCSSPageSize:true,printBackground:true})
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,5)
-    await click('Photos & annotations (3)')
+    await operations(page)
     await page.locator('.stage').evaluate(el=>el.scrollIntoView({block:'center'}))
 
     for(const tool of ['Pin','Arrow','Circle','Rectangle']){
@@ -130,5 +131,6 @@ try{
     await page.getByText('Photos & annotations (3)').waitFor()
     await checkCommercial(page,browser,buffer)
     await checkLargeBatch(page)
+    await fitCheck(page)
   })
 }finally{await browser.close()}

@@ -1,13 +1,18 @@
 import {renderToStaticMarkup as render} from 'react-dom/server'
 import {brand,colors,Logo,Plate,priorities,type Job,type Photo} from '@ops/brand'
 import {Coordinates,gps} from './Coordinates'
+import {budget,captures,fitForEmail,projectedJob,raster,target} from './budget'
 import {saveFile} from './storage'
 import styles from './viewer.css?raw'
 import controls from './viewer.js?raw'
 
 function Overview({job:j}:{job:Job}){
   return <>
-    <header><Logo/><span>{j.demo?'DEMO / SIMULATED DATA · ':''}{j.id}</span></header>
+    <header><Logo/><span>{j.demo?'DEMO / SIMULATED DATA · ':''}{j.id}</span>
+      <div className="actions"><button id="copy">Copy Findings Summary</button><button id="print">Print / Save PDF</button></div>
+    </header>
+    <div id="feedback" role="status"></div><textarea hidden id="manual" readOnly aria-label="Findings summary"/>
+
     <div className="heading">
       <small>{j.service}　/　{j.date}</small><h1>{j.title}</h1>
       <p>{[j.client,j.organization,j.address].filter(Boolean).join(' · ')}</p>
@@ -50,7 +55,7 @@ function View({p,i,offset}:{p:Photo;i:number;offset:number}){
         {point?<><code>{point.pair}</code><a href={point.url} target="_blank" rel="noopener noreferrer">View Approximate GPS Pin in Google Maps</a></>:<p>Camera coordinates unavailable</p>}
         <p className="label">{brand.gpsDisclaimer}</p>
         <h3>{pair?'Current capture findings':'Findings'}</h3>
-        {p.marks.map((m,k)=><div className="finding" data-priority={m.severity} key={k}>
+        {p.marks.map((m,k)=><div className="finding" data-number={offset+k+1} data-zone={m.zone} data-priority={m.severity} key={k}>
           <strong>#{offset+k+1}　{m.zone||'Observation'}</strong>
           <span style={{borderColor:colors[m.severity]}}>{priorities[m.severity]}</span><p>{m.note}</p>
         </div>)}
@@ -60,7 +65,7 @@ function View({p,i,offset}:{p:Photo;i:number;offset:number}){
   </article>
 }
 // Render all untrusted text through React. Only fixed local resources enter style and script.
-export function exportViewer(job:Job){
+function viewerBlob(job:Job){
   const parts:BlobPart[]=['<!doctype html><html lang="en"><head><meta charset="utf-8">',
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">`,
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive aerial report</title><style>',
@@ -70,7 +75,24 @@ export function exportViewer(job:Job){
     parts.push(new Blob([render(<View p={p} i={i} offset={offset}/>)]))
     offset+=p.marks.length
   })
-  parts.push(render(<footer>{brand.name} · Part 107　{brand.disclaimer}<p>Opens offline. Following a Maps link shares those coordinates with Google.</p></footer>),
+  parts.push(render(<footer><span>{brand.name} · Part 107　{brand.disclaimer}</span><p>Opens offline. Following a Maps link shares those coordinates with Google.</p></footer>),
     '<script>',controls,'</script></body></html>')
-  saveFile(job.id,'-Interactive-Report.html',new Blob(parts,{type:'text/html;charset=utf-8'}))
+  return new Blob(parts,{type:'text/html;charset=utf-8'})
+}
+
+// Determine layout overhead without serializing every embedded image on each edit.
+export function estimate(job:Job){
+  const stub='data:image/jpeg;base64,AA=='
+  const photos=captures(job).filter(raster)
+  const template=projectedJob(job,p=>raster(p)?stub:p.src)
+  const overhead=viewerBlob(template).size-photos.length*stub.length
+  return budget(photos.map(p=>p.src.length),overhead+photos.length*60)
+}
+export async function exportViewer(job:Job,email=false){
+  const plan=estimate(job)
+  const fitted=email&&plan.bytes>=target?await fitForEmail(job,plan):job
+  const file=viewerBlob(fitted)
+  if(email&&file.size>=target)throw Error('Report exceeds email budget')
+  saveFile(job.id,'-Interactive-Report.html',file)
+  return file.size
 }

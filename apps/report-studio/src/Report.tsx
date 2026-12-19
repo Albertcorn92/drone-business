@@ -47,7 +47,7 @@ export function Report({job:j}:{job:Job}){
     <p className="spec">{j.service}</p><h1>{j.title}</h1><h3>{j.address||'Address pending'}</h3>
     <p>Prepared for {j.client||'—'}　{j.organization}</p>
     {cover?<img className="coverImg" src={cover.src} alt={cover.name}/>:<div className="coverImg">No cover photo selected</div>}
-    <Cells items={[['Flight date',j.date],['Aircraft',j.aircraft],['Pilot',j.pilot],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility],['Max altitude (AGL)',j.maxAltitude],['Temperature',j.temperature],['Service',j.service]]}/>
+    <Cells items={[['Flight date',j.date],['Aircraft',j.aircraft],['Pilot',j.pilot],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility],['Max altitude (AGL)',j.maxAltitude],['Temperature',j.temperature],['Flight duration (min)',j.duration]]}/>
     <div className="counts">{priorities.map((p,i)=><div key={p} style={{borderTopColor:colors[i]}}><b>{rows.filter(r=>r.mark.severity===i).length}</b>{p}</div>)}</div>
   </div>)
   const notes=[j.summary,j.overview].flatMap((text,i)=>{
@@ -57,7 +57,7 @@ export function Report({job:j}:{job:Job}){
     </Fragment>}))
   })
   const log={cost:250+Math.max(0,...[j.pilot,j.aircraft,j.registration,j.certificate,j.laanc,j.wind,j.weather,j.visibility,j.maxAltitude,j.temperature].map(s=>Math.ceil(s.length/28)-1))*65,content:<Fragment key="log"><h3>Flight & airspace log</h3>
-    <Cells items={[['Date',j.date],['Pilot',j.pilot],['Part 107 certificate',j.certificate],['Aircraft',j.aircraft],['FAA registration',j.registration],['LAANC / authorization',j.laanc],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility],['Max altitude (AGL)',j.maxAltitude],['Temperature',j.temperature],['Service',j.service]]}/></Fragment>}
+    <Cells items={[['Date',j.date],['Pilot',j.pilot],['Part 107 certificate',j.certificate],['Aircraft',j.aircraft],['FAA registration',j.registration],['LAANC / authorization',j.laanc],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility],['Max altitude (AGL)',j.maxAltitude],['Temperature',j.temperature],['Flight duration (min)',j.duration]]}/></Fragment>}
   const summary=paginate([...notes,log],750)
   const used=summary.at(-1)!.used
   const index=rowGroups(rows,Math.max(0,740-used))
