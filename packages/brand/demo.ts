@@ -1,4 +1,4 @@
-import {brand, initials, services} from './brand.config'
+import {brand, initials, services} from './brand.config.ts'
 
 export type Tool = 'Pin'|'Arrow'|'Rectangle'|'Circle'
 export type Mark = {

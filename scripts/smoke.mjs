@@ -1,6 +1,7 @@
 import {checkPhotos} from './test-photos-check.mjs'
 import {brand} from '../packages/brand/brand.config.ts'
 import {operations,fitCheck} from './operations-check.mjs'
+import {photoReport} from './photo-report.mjs'
 import {renderCard} from './card.mjs'
 import {metadata} from './worker-check.mjs'
 import {checkQuote,checkCommercial,checkLargeBatch} from './commercial-check.mjs'
@@ -44,16 +45,29 @@ try{
     assert.equal(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@type'],'LocalBusiness')
     assert.equal(await page.locator('footer a').getAttribute('href'),'mailto:'+brand.email)
     assert.equal(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()).email,brand.email)
+    await page.locator('.heroShot img').evaluate(img=>img.decode())
+    assert.equal(await page.locator('.heroShot img').evaluate(img=>img.naturalWidth>0),true)
     await page.locator('article button').first().click()
     await page.getByText('Ideal clients').waitFor()
+    await page.locator('article button').first().click()
     await click('Next plate')
-    await page.locator('[data-mark]').first().click()
+    await page.locator('.photoPane [data-mark="1"]').click()
+    await page.locator('dialog.lightbox[open]').waitFor()
+    await page.keyboard.press('ArrowRight')
+    await page.locator('dialog.lightbox [data-mark="2"]').waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('dialog.lightbox').waitFor({state:'hidden'})
+    await page.locator('.entry button').first().click()
     await page.locator('.note').waitFor()
-    for(const width of [1440,390,375,320]){
+    for(const width of [1440,1024,820,390,375,320]){
       await page.setViewportSize({width,height:850})
       await page.evaluate(()=>document.fonts.ready)
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+      await page.locator('.heroShot img').evaluate(img=>img.decode())
       await page.screenshot({path:'review/web-'+width+'.png'})
+      if(width===1440||width===375){
+        await page.screenshot({path:'review/site-'+width+'.jpg',fullPage:true,quality:84})
+      }
       if(width===375){
         await click('Open navigation')
         await page.locator('dialog[open]').waitFor()
@@ -86,6 +100,7 @@ try{
     assert.equal(await page.getByLabel('Request JSON').count(),0)
   })
   await test('report-studio',async()=>{
+    await photoReport(browser,page.url())
     await click('Load Demo Roof Report')
     await page.locator('.drawing img').waitFor()
     await page.screenshot({path:'review/demo.png',fullPage:true})

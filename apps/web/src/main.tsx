@@ -1,8 +1,8 @@
 import {Area,Estimator,cadence,sizes,timing,type Scope} from './Estimator'
 import {useState,useRef, type FormEvent} from 'react'
 import {createRoot} from 'react-dom/client'
-import {brand, Logo, services, demoJob, Plate, priorities, colors} from '@ops/brand'
-import {FlightGraphic} from './FlightGraphic'
+import {brand, Logo, services} from '@ops/brand'
+import {HeroPhoto,Sample} from './RoofPhoto'
 import './web.css'
 
 document.title=brand.name+' | '+brand.tagline
@@ -43,7 +43,7 @@ function Header(){
   return <header><div className="wrap flex items-center justify-between">
     <a href="#top" aria-label={brand.name+' home'}><Logo/></a>
     <nav>{links}</nav>
-    <a className="btn primary" href="#quote">Request a Flight <Arrow/></a>
+    <a className="btn primary" href="#quote-form">Get a quote <Arrow/></a>
     <button className="toggle" aria-label="Open navigation" aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}>
       <svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="1.7"><path d="M2 5h18M2 11h18M2 17h18"/></svg>
     </button>
@@ -51,26 +51,33 @@ function Header(){
       <div className="drawer">
         <div><Logo/><button aria-label="Close navigation" onClick={()=>drawer.current?.close()}>×</button></div>
         <nav>{links}</nav>
-        <a className="btn primary" href="#quote" onClick={()=>drawer.current?.close()}>Request a Flight <Arrow/></a>
+        <a className="btn primary" href="#quote-form" onClick={()=>drawer.current?.close()}>Get a quote <Arrow/></a>
         <span className="spec">{brand.area}</span>
       </div>
     </dialog>
   </div></header>
 }
+const highlights=[
+  ['24–48 hr typical delivery','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6v6l4 2'],
+  ['PDF & interactive viewer','M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4'],
+  ['Original photos included','M3 6h5l2-3h4l2 3h5v14H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z']
+]
 function Hero(){
   return <section className="hero" id="top">
+    <HeroPhoto/>
     <div className="wrap">
       <div className="heroText">
         <p className="spec kicker">{brand.area}</p>
-        <h1>{brand.tagline}<span>.</span></h1>
-        <p className="lede">High-resolution drone imagery and annotated visual reports for roofs, construction sites and commercial properties.</p>
-        <div className="flex flex-wrap gap-3">
-          <a href="#quote" className="btn primary">Request a Quote <Arrow/></a>
-          <a href="#sample-report" className="btn ghost">Inspect Sample Report</a>
+        <h1>Aerial photos.<br/>Detailed reports<span>.</span></h1>
+        <p className="lede">Drone photography for roofs, construction sites and commercial properties across Central New York.</p>
+        <div className="heroActions">
+          <a href="#quote-form" className="btn primary">Request a quote <Arrow/></a>
+          <a href="#sample-report" className="btn ghost">View sample report</a>
         </div>
       </div>
-      <FlightGraphic/>
-      <div className="telemetry spec"><span>FAA Part 107</span><span>LAANC by site</span><span>Standard ≤ 400 ft AGL</span><span>{brand.area}</span></div>
+      <div className="highlights">{highlights.map(([text,path])=><span key={text}>
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" fill="none" aria-hidden="true"><path d={path}/></svg>{text}
+      </span>)}</div>
     </div>
   </section>
 }
@@ -86,41 +93,17 @@ const symbols=[
 function Solutions(){
   const [active,set]=useState(-1)
   return <section id="services" className="pale"><div className="wrap">
-    <p className="spec kicker">Services</p><h2>What we document</h2>
+    <div className="serviceHeading"><div><p className="spec kicker">Services</p><h2>What we document</h2></div>
+      <a className="plannerLink" href="#quote">Estimate your project <Arrow/></a>
+    </div>
     <div className="cards">{services.map((s,i)=><article key={s} className={active===i?'chosen':''}>
       <button aria-expanded={active===i} onClick={()=>set(active===i?-1:i)}>
-        <svg width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={symbols[i]}/></svg>
-        <span>{s}</span><b>{active===i?'−':'+'}</b>
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={symbols[i]}/></svg>
+        <span>{s}</span><small>{details[i][1]}</small><b aria-hidden="true">{active===i?'−':'+'}</b>
       </button>
-      {active===i&&<dl>{['Ideal clients','Deliverables','Typical turnaround','Part 107 scope'].map((t,j)=><div key={t}><dt>{t}</dt><dd>{[details[i][0],details[i][1],'24–48 hours after capture',details[i][2]][j]}</dd></div>)}</dl>}
+      {active===i&&<dl>{['Ideal clients','Typical turnaround','Part 107 scope'].map((t,j)=><div key={t}><dt>{t}</dt><dd>{[details[i][0],'24–48 hours after capture',details[i][2]][j]}</dd></div>)}</dl>}
     </article>)}</div>
-    <div className="future"><strong>Thermal documentation</strong><span>Coming soon</span><a href="#quote-form" onClick={()=>{const field=document.querySelector<HTMLSelectElement>('#category');if(field){field.value='Thermal interest list only';field.dispatchEvent(new Event('input',{bubbles:true}))}}}>Join the interest list →</a></div>
-  </div></section>
-}
-const sample=demoJob()
-function Sample(){
-  const [index,set]=useState(0), [picked,pick]=useState(-1)
-  const photo=sample.photos[index],data=photo.data
-  function go(i:number){set((i+3)%3);pick(-1)}
-  return <section id="sample-report" className="dark"><div className="wrap">
-    <p className="spec kicker">Sample report / Syracuse, NY</p><h2>{sample.title}</h2>
-    <div className="sample">
-      <div>
-        <Plate photo={photo} offset={index} selected={picked} onPick={()=>pick(picked===0?-1:0)}/>
-        <div className="readings spec">GPS {data.latitude}, {data.longitude}　 ALT {data.altitude} m　 ISO {data.iso}　 {data.shutter} s　 {data.time}</div>
-      </div>
-      <div className="index">
-        <div className="flex justify-between items-center"><span className="spec">Plate 0{index+1} / 03</span><div><button aria-label="Previous plate" onClick={()=>go(index-1)}>←</button><button aria-label="Next plate" onClick={()=>go(index+1)}>→</button></div></div>
-        <h3>{photo.name}</h3>
-        {sample.photos.map(({marks:[m]},i)=><button key={i} className={'entry '+(index===i?'active':'')} onClick={()=>{go(i);pick(0)}}>
-          <span>#{i+1}　{m.zone}</span>
-          {index===i&&<><small style={{borderColor:colors[m.severity]}}>{priorities[m.severity]}</small>
-            {picked===0&&<span className="note">{m.note}</span>}</>}
-        </button>)}
-        <p>Illustrative data and diagrams. Select a pin or finding for notes.</p>
-        <a className="btn primary download" href="/Upstate-Aerial-Ops-Demo.pdf" download>Download 5-Page Sample PDF</a>
-      </div>
-    </div>
+    <div className="future"><strong>Thermal documentation</strong><span>Interest list only</span><a href="#quote-form" onClick={()=>{const field=document.querySelector<HTMLSelectElement>('#category');if(field){field.value='Thermal interest list only';field.dispatchEvent(new Event('input',{bubbles:true}))}}}>Join the interest list →</a></div>
   </div></section>
 }
 function Quote(){
@@ -167,7 +150,10 @@ function Quote(){
   return <section id="quote" className="pale">
     <Estimator disabled={busy} apply={apply}/>
     <div className="wrap split" id="quote-form">
-    <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. A request does not book a flight. Flight timing depends on access, airspace and weather.</p></div>
+    <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. A request does not book a flight. Flight timing depends on access, airspace and weather.</p>
+      <a className="plannerLink" href="#quote">Estimate your scope <Arrow/></a>
+      <a className="directEmail" href={'mailto:'+brand.email}>{brand.email}</a>
+    </div>
     <form ref={form} method="post" action="/api/quote" aria-busy={busy} onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
       <fieldset disabled={busy}>
         <label className="field">Name<input name="Name" autoComplete="name" required maxLength={160}/></label>
