@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {brand,Logo,services,demoJob,type Job,type Photo} from '@ops/brand'
+import {brand,Logo,services,blank,demoJob,type Job,type Photo} from '@ops/brand'
 import {download,ingest,loadDraft,newJob,parseProject,saveDraft} from './storage'
 import {Editor} from './Editor'
 import {Report} from './Report'
@@ -42,7 +42,8 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
   const {photos}=job,photo=photos[index]
   const update=(patch:Partial<Job>)=>set(prev=>({...prev,...patch}))
   function replace(next:Job){
-    if((job.demo||photos.length||job.client||job.address||JSON.stringify(job)!==JSON.stringify(initial)||initial.organization||initial.summary||initial.pilot)
+    const empty=blank(job.id)
+    if((job.photos.length||Object.keys(empty).some(key=>key!=='photos'&&job[key as keyof Job]!==empty[key as keyof Job]))
       &&!confirm('Replace the current local draft? Save a project file first to keep it.'))return
     set(next);show(next.demo?'photos':'mission');select(0);tell('')
   }

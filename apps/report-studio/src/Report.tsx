@@ -1,5 +1,5 @@
 import {brand,colors,Logo,Plate,priorities,labels,type Job,type Mark,type Telemetry} from '@ops/brand'
-import type {ReactNode} from 'react'
+import {Fragment,type ReactNode} from 'react'
 
 type Row={mark:Mark;plate:number;number:number}
 const pad=(n:number)=>String(n).padStart(2,'0')
@@ -13,18 +13,18 @@ function Table({rows}:{rows:Row[]}){
       <td>{m.zone||'—'}</td><td>{m.note||'—'}</td>
     </tr>)}</tbody></table>
 }
-// Lay out variable-length content at actual Letter width. Break only between rows or paragraphs.
-function paginate(blocks:ReactNode[],limit:number){
-  const groups:ReactNode[][]=[[]]
-  let used=0
-  blocks.forEach((block,i)=>{
-    const height=Number((block as React.ReactElement<{cost:number}>).props.cost)
-    if(used+height>limit&&groups.at(-1)!.length){groups.push([]);used=0}
-    groups.at(-1)!.push(block);used+=height
-  })
+// Reserve space for the masthead and footer, then group paragraphs and complete rows.
+type Section = {cost:number; content:ReactNode}
+function paginate(blocks:Section[],limit:number){
+  const groups:{items:ReactNode[];used:number}[]=[{items:[],used:0}]
+  for(const {cost,content} of blocks){
+    if(groups.at(-1)!.used+cost>limit)groups.push({items:[],used:0})
+    const current=groups.at(-1)!
+    current.items.push(content)
+    current.used+=cost
+  }
   return groups
 }
-function Block({children}:{cost:number;children:ReactNode}){return <>{children}</>}
 function rowGroups(rows:Row[],budget:number){
   const groups:Row[][]=[[]]
   let used=0
@@ -51,16 +51,16 @@ export function Report({job:j}:{job:Job}){
   </div>)
   const notes=[j.summary,j.overview].flatMap((text,i)=>{
     const chunks=(text.trim().replace(/\s+/g,' ')||'—').match(/.{1,600}(?:\s|$)|.{1,600}/gu)??[]
-    return chunks.map((chunk,n)=><Block key={i+'-'+n} cost={46+Math.ceil(chunk.length/74)*21}>
+    return chunks.map((chunk,n)=>({cost:46+Math.ceil(chunk.length/74)*21,content:<Fragment key={i+'-'+n}>
       <h3>{i?'Site overview':'Executive summary'}{n?' · continued':''}</h3><p className="prose">{chunk}</p>
-    </Block>)
+    </Fragment>}))
   })
-  const log=<Block key="log" cost={348}><h3>Flight & airspace log</h3>
-    <Cells items={[['Date',j.date],['Pilot',j.pilot],['Part 107 certificate',j.certificate],['Aircraft',j.aircraft],['FAA registration',j.registration],['LAANC / authorization',j.laanc],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility]]}/></Block>
+  const log={cost:225+Math.max(0,...[j.pilot,j.aircraft,j.registration,j.certificate,j.laanc,j.wind,j.weather,j.visibility].map(s=>Math.ceil(s.length/28)-1))*45,content:<Fragment key="log"><h3>Flight & airspace log</h3>
+    <Cells items={[['Date',j.date],['Pilot',j.pilot],['Part 107 certificate',j.certificate],['Aircraft',j.aircraft],['FAA registration',j.registration],['LAANC / authorization',j.laanc],['Weather',j.weather],['Wind',j.wind],['Visibility',j.visibility]]}/></Fragment>}
   const summary=paginate([...notes,log],750)
-  const used=summary.at(-1)!.reduce<number>((n,b)=>n+(b as React.ReactElement<{cost:number}>).props.cost,0)
-  const index=rowGroups(rows,Math.max(0,744-used))
-  summary.forEach((group,i)=>pages.push(<><h2>Mission summary {i?'· continued':''}</h2>{group}
+  const used=summary.at(-1)!.used
+  const index=rowGroups(rows,Math.max(0,740-used))
+  summary.forEach((group,i)=>pages.push(<><h2>Mission summary {i?'· continued':''}</h2>{group.items}
     {i===summary.length-1&&<><h3>Findings index · {count}</h3>{index[0].length?<Table rows={index[0]}/>:<p>{count?'See following page.':'No findings recorded.'}</p>}</>}</>))
   index.slice(1).forEach(group=>pages.push(<><h2>Findings index · continued</h2><Table rows={group}/></>))
   j.photos.forEach((p,i)=>{

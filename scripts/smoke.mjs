@@ -1,8 +1,9 @@
-import {preview} from 'vite'
+import {preview,createServer} from 'vite'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {readFile,mkdir} from 'node:fs/promises'
 
+await mkdir('review',{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'})
 const page=await browser.newPage()
 page.setDefaultTimeout(8000)
@@ -20,6 +21,16 @@ async function test(app,run){
   }finally{await new Promise(resolve=>server.httpServer.close(resolve))}
 }
 try{
+  for(const [app,target] of [['web','article'],['report-studio','.mission']]){
+    const server=await createServer({root:'apps/'+app,server:{host:'127.0.0.1',port:4178,strictPort:true}})
+    try{
+      await server.listen()
+      await page.goto(server.resolvedUrls.local[0])
+      await page.locator(target).first().waitFor()
+      await page.goto('about:blank')
+      console.log(app+' development server rendered')
+    }finally{await server.close()}
+  }
   await test('web',async()=>{
     await page.locator('article button').first().click()
     await page.getByText('Ideal clients').waitFor()
@@ -28,6 +39,9 @@ try{
     await page.locator('.note').waitFor()
     for(const width of [1440,390,320]){
       await page.setViewportSize({width,height:850})
+      await page.evaluate(()=>document.fonts.ready)
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+      await page.screenshot({path:'review/web-'+width+'.png'})
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow at '+width)
     }
     await page.setViewportSize({width:1440,height:960})
@@ -42,13 +56,15 @@ try{
   })
   await test('report-studio',async()=>{
     await click('Load Demo Roof Report')
+    await page.locator('.drawing img').waitFor()
+    await page.screenshot({path:'review/demo.png',fullPage:true})
     await click('Preview & Export PDF')
     await page.locator('.sheet').first().waitFor()
     await page.evaluate(()=>document.fonts.ready)
     assert.equal(await page.locator('.sheet').count(),5)
     assert(await page.locator('.sheet').evaluateAll(sheets=>sheets.every(s=>
       s.querySelector('.sheetBody').getBoundingClientRect().bottom<=s.querySelector('.folio').getBoundingClientRect().top)))
-    const pdf=await page.pdf({preferCSSPageSize:true,printBackground:true})
+    const pdf=await page.pdf({path:'review/sample.pdf',preferCSSPageSize:true,printBackground:true})
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,5)
     await click('Photos & annotations (3)')
     const box=await page.locator('.drawing').boundingBox()
