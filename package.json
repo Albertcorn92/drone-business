@@ -4,13 +4,14 @@
   "workspaces": ["apps/*","packages/*"],
   "engines": {"node": ">=22.12.0"},
   "scripts": {
+    "sync:contact": "node --experimental-strip-types scripts/ops-contact.mjs --write",
     "test-photos": "node scripts/fetch-test-photos.mjs",
     "dev:web": "npm run dev -w @ops/web",
     "dev:studio": "npm run dev -w @ops/report-studio",
     "build:web": "npm run build -w @ops/web",
     "build:studio": "npm run build -w @ops/report-studio",
     "build": "npm run build:web && npm run build:studio",
-    "check": "tsc --noEmit && node scripts/audit.mjs && node --experimental-strip-types scripts/geometry.mjs"
+    "check": "tsc --noEmit && node scripts/audit.mjs && node --experimental-strip-types scripts/ops-contact.mjs && node --experimental-strip-types scripts/geometry.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.13",

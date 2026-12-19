@@ -16,11 +16,21 @@ Open http://127.0.0.1:5173. In a second terminal at the repository root, run `np
 ## Before publishing
 
 - Edit [packages/brand/brand.config.ts](packages/brand/brand.config.ts). Change `brand.name` once for the wordmark, browser titles, report footers and new job prefixes. Existing job IDs stay intact. Set area, tagline, email and phone there. See [ASSETS.md](ASSETS.md) for imagery.
-- Replace the placeholder email with a monitored public address so the fallback can open an email draft. The form posts to the same site's `/api/quote`. With no configured route the visitor can copy JSON or open a draft. Vite alone serves the UI. Use Wrangler to run the endpoint locally.
-- Keep `part107Verified` and `coiAvailable` off until you confirm the respective statements. Authorization depends on each mission. The certificate default is blank. Enter private details in the studio. This repo is public, including shared configuration and Git history. Never commit credentials, secrets, client data, images or exports.
+- The business inbox comes from `brand.email`. After changing it, run `npm run sync:contact` to refresh the Markdown templates, check your Worker secrets and regenerate both demos. The form posts to the same site's `/api/quote`. With no configured route the visitor can copy JSON or open a draft. Vite alone serves the UI. Use Wrangler to run the endpoint locally.
+- Keep `part107Verified` and `coiAvailable` off until you confirm the respective statements. Authorization depends on each mission. The certificate default is blank. Enter private details in the studio. Treat shared configuration and Git history as public. Never commit credentials, secrets, client data, images or exports.
 
 - **Mission Scope Estimator** uses illustrative plate counts per visit. Review the counts in [Estimator.tsx](apps/web/src/Estimator.tsx) against your workflow. Set your own ranges in `brand.priceRanges` before changing `showBallparkPricing` to true. Amounts are public source placeholders, not market research. A zero `travelRadiusMiles` means travel is confirmed by address. Priority requests need confirmation.
 - The [public demo](apps/web/public/Upstate-Aerial-Ops-Demo.pdf) is a static snapshot. After branding or template changes, load the simulated job and regenerate the five-page PDF in detailed mode. Replace only that public file. CI also generates `review/sample.pdf` and `review/interactive.html` from simulated data. Check names, page count and GPS labels before release.
+
+## Test original drone photos locally
+
+After `npm ci`, run `npm run test-photos`. On a Mac, run `open client-jobs/test-drone-photos`. The script downloads up to five original [OpenDroneMap Helenenschacht](https://github.com/OpenDroneMap/odm_data_helenenschacht) Autel JPEGs (about 75 MB). It checks file sizes, JPEG markers and GPS with Studio’s installed exifr parser. It skips failed samples and reuses verified local files.
+
+1. Back up any active project. Run `npm run dev:studio`, start a separate test job and drop the JPEGs into **Photos & annotations**.
+2. Check **EXIF & GPS** for coordinates and compare a pin on a distinctive feature at several zoom levels, in PDF preview and in the offline viewer.
+3. To exercise compression, select **High** before import. Repeat imports until the estimate exceeds 20 MB. Select **Email-Safe** and check the downloaded HTML in Finder. Save test exports privately.
+
+These third-party images are for local tests only. Never add them to Git, the website, a public report or a real flight log. The ignored `client-jobs/` folder is outside both apps. CI uses synthetic fixtures only.
 
 ## Make a report
 
@@ -45,7 +55,9 @@ All image processing is client-side. Fonts are bundled locally. The development 
 
 ## Operations
 
-The [flight checklist](docs/ops/preflight-and-shotlist.md), [draft agreement](docs/ops/client-agreement-template.md) and [outreach kit](docs/ops/b2b-outreach-kit.md) are repository resources excluded from both builds. This repository is public. Complete templates only in private job folders and have a New York attorney review the agreement before use.
+Start with the [launch checklist](docs/ops/launch-checklist.md) for GitHub visibility, Cloudflare and inbox setup.
+
+The [flight checklist](docs/ops/preflight-and-shotlist.md), [draft agreement](docs/ops/client-agreement-template.md) and [outreach kit](docs/ops/b2b-outreach-kit.md) are repository resources excluded from both builds. Treat repository content as public. Complete templates only in private job folders and have a New York attorney review the agreement before use.
 
 ## Verify
 
@@ -85,7 +97,7 @@ In **Workers & Pages → upstate-aerial-ops → Settings → Variables and Secre
 
 | Delivery option | Worker secrets |
 | --- | --- |
-| Resend | `RESEND_API_KEY` for sending and `QUOTE_TO_EMAIL` for the monitored inbox. For production also set `QUOTE_FROM_EMAIL` to a sender on your verified Resend domain, for example `Flights <quotes@yourdomain.com>`. Without a sender the Worker uses Resend’s testing address `onboarding@resend.dev` for testing with your own Resend account inbox. |
+| Resend | `RESEND_API_KEY` for sending and `QUOTE_TO_EMAIL` for the monitored inbox. For production also set `QUOTE_FROM_EMAIL` to a sender on your verified Resend domain. Without a sender the Worker uses Resend’s testing address `onboarding@resend.dev` for testing with your own Resend account inbox. |
 | Webhook | `QUOTE_WEBHOOK_URL` with the complete private HTTPS endpoint. Slack incoming hooks and Discord webhooks get platform-specific payloads. Formspree and other JSON endpoints get the quote fields. Use an approved private destination for contact and site details. |
 
 When both Resend keys are present, Resend takes priority. A failed delivery attempt does not retry through another service. The Worker accepts JSON up to 12 KiB, checks the contact and site fields, looks for a blank honeypot and requires 1.8 seconds on the page. These are basic spam checks. Add Cloudflare rate limiting for the POST route if needed. The handler does not keep a quote database.
