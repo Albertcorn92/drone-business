@@ -9,7 +9,7 @@
     "build:web": "npm run build -w @ops/web",
     "build:studio": "npm run build -w @ops/report-studio",
     "build": "npm run build:web && npm run build:studio",
-    "check": "tsc --noEmit && node scripts/audit.mjs"
+    "check": "tsc --noEmit && node scripts/audit.mjs && node --experimental-strip-types scripts/geometry.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.13",

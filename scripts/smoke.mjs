@@ -1,3 +1,4 @@
+import {verifyViewer} from './viewer-check.mjs'
 import {preview,createServer} from 'vite'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
@@ -58,10 +59,12 @@ try{
     await click('Load Demo Roof Report')
     await page.locator('.drawing img').waitFor()
     await page.screenshot({path:'review/demo.png',fullPage:true})
+    await verifyViewer(page,browser)
     await click('Preview & Export PDF')
     await page.locator('.sheet').first().waitFor()
     await page.evaluate(()=>document.fonts.ready)
     assert.equal(await page.locator('.sheet').count(),5)
+    assert.equal(await page.locator('.summaryPage .coordinates tbody tr').count(),3)
     assert(await page.locator('.sheet').evaluateAll(sheets=>sheets.every(s=>
       s.querySelector('.sheetBody').getBoundingClientRect().bottom<=s.querySelector('.folio').getBoundingClientRect().top)))
     const pdf=await page.pdf({path:'review/sample.pdf',preferCSSPageSize:true,printBackground:true})
@@ -90,13 +93,13 @@ try{
     await page.locator('.strip button').nth(1).click()
     assert.equal(await page.getByLabel('Zone / location').inputValue(),'Test zone')
     const png=await page.screenshot()
-    await page.locator('input[multiple]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:png})
+    await page.locator('input[multiple]').first().setInputFiles({name:'photo.png',mimeType:'image/png',buffer:png})
     await page.getByText('Photos & annotations (4)').waitFor()
     // Synthetic APP1 EXIF segment in a browser-generated JPEG. No client imagery.
     const jpeg=await page.screenshot({type:'jpeg',quality:60})
     const metadata=Buffer.from('/+EAy0V4aWYAAElJKgAIAAAAAwAPAQIABQAAAIYAAABphwQAAQAAADIAAAAliAQAAQAAAFAAAAAAAAAAAgCaggUAAQAAAIsAAAAniAMAAQAAAH0AAAAAAAAABAABAAIAAgAAAE4AAAACAAUAAwAAAJMAAAADAAIAAgAAAFcAAAAEAAUAAwAAAKsAAAAAAAAARGVtbwABAAAAIAMAACsAAAABAAAAAwAAAAEAAAAAAAAAAQAAAEwAAAABAAAACQAAAAEAAAAAAAAAAQAAAA==','base64')
     const sample=Buffer.concat([jpeg.subarray(0,2),metadata,jpeg.subarray(2)])
-    await page.locator('input[multiple]').setInputFiles({name:'flight.jpg',mimeType:'image/jpeg',buffer:sample})
+    await page.locator('input[multiple]').first().setInputFiles({name:'flight.jpg',mimeType:'image/jpeg',buffer:sample})
     await page.getByText('Photos & annotations (5)').waitFor()
     await page.locator('aside summary').click()
     for(const [field,value] of [['Latitude','43.050000'],['Longitude','-76.150000'],['ISO','125'],['Camera make','Demo'],['Exposure (s)','1/800']]){

@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {brand,Logo,services,blank,demoJob,type Job,type Photo} from '@ops/brand'
-import {download,ingest,loadDraft,newJob,parseProject,saveDraft} from './storage'
+import {download,ingest,newJob,parseProject,describe,type Quality} from './storage'
+import {loadDraft,saveDraft} from './draft'
 import {Editor} from './Editor'
 import {Report} from './Report'
 import './studio.css'
@@ -12,7 +13,7 @@ const sections=[
   ['Project',[['id','Job ID'],['title','Report title'],['service','Service type']]],
   ['Client & site',[['client','Client name'],['organization','Organization'],['address','Property address']]],
   ['Pilot & aircraft',[['date','Flight date'],['pilot','Pilot name'],['certificate','FAA Part 107 certificate #'],['aircraft','Aircraft model'],['registration','FAA registration #']]],
-  ['Flight log',[['weather','Weather'],['wind','Wind speed'],['visibility','Visibility'],['laanc','LAANC / authorization reference']]],
+  ['Flight log',[['weather','Weather'],['wind','Wind speed'],['visibility','Visibility'],['maxAltitude','Max altitude (AGL)'],['temperature','Temperature (optional)'],['laanc','LAANC / authorization reference']]],
   ['Report notes',[['summary','Executive summary'],['overview','Site overview notes']]]
 ] as const
 function Mission({job,update}:{job:Job;update:(patch:Partial<Job>)=>void}){
@@ -31,6 +32,8 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
   const [screen,show]=useState<'mission'|'photos'|'preview'>('mission')
   const [index,select]=useState(0)
   const [busy,wait]=useState(false),[message,tell]=useState('')
+  const [quality,qualitySet]=useState<Quality>('standard')
+  const priorFile=useRef<HTMLInputElement>(null)
   const file=useRef<HTMLInputElement>(null), input=useRef<HTMLInputElement>(null)
   useEffect(()=>{
     if(storageError)return
@@ -57,8 +60,9 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
     if(!files.length||busy)return
     wait(true);tell('Reading photos locally…')
     const next:Photo[]=[]
-    for(const f of files){
-      try{next.push(await ingest(f))}catch{ /* report skipped files below */ }
+    for(const [i,f] of files.entries()){
+      tell('Optimizing photo '+(i+1)+' of '+files.length+' on this device…')
+      try{next.push(await ingest(f,quality))}catch{ /* report skipped files below */ }
     }
     if(next.length){
       update({photos:[...photos,...next],cover:job.cover||next[0].id})
@@ -66,6 +70,24 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
     }
     tell(next.length===files.length?'':(files.length-next.length)+' unreadable or unsupported file(s) skipped. Choose JPEG or PNG.')
     wait(false)
+  }
+  function edit(photo:Photo){
+    set(prev=>({...prev,photos:prev.photos.map(p=>p.id===photo.id?photo:p)}))
+  }
+  async function compare(file:File){
+    wait(true);tell('Optimizing prior capture…')
+    try{
+      const prior=await ingest(file,quality)
+      edit({...photo,comparison:{prior,priorDate:prior.data.time.slice(0,10),currentDate:photo.data.time.slice(0,10)||job.date}})
+      tell('')
+    }catch{tell('Could not read prior capture. Choose a JPEG or PNG.')}
+    finally{wait(false)}
+  }
+  async function interactive(){
+    wait(true)
+    try{const {exportViewer}=await import('./Viewer');exportViewer(job);tell('Interactive report prepared. Review the file before sharing.')}
+    catch{tell('Could not generate the viewer. Save your project and try a smaller batch.')}
+    finally{wait(false)}
   }
   function move(to:number){
     const list=photos.slice()
@@ -83,6 +105,12 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
     <header className="no-print">
       <div><Logo/><span>Report Studio</span></div>
       <div><small role="status">{saving}</small>
+      <details className="settings"><summary>Studio settings</summary><div>
+        <label className="field">New photo quality<select disabled={busy} value={quality} onChange={e=>qualitySet(e.target.value as Quality)}>
+          <option value="standard">Standard · 2000px / 85% JPEG</option>
+          <option value="high">High · 3000px / 92% JPEG</option>
+        </select></label><p>Long edge limit for new imports. Keep originals separately for client handoff.</p>
+      </div></details>
       <button disabled={busy} onClick={()=>replace(newJob())}>New job</button>
       <button disabled={busy} onClick={()=>file.current?.click()}>Load project file</button>
       <input hidden ref={file} type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value=''}}/>
@@ -93,12 +121,16 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
         <div><p className="spec">{job.id} {job.demo?' / SIMULATED JOB':''}</p><h1>{job.title||'Untitled report'}</h1></div>
         <div className="flex flex-wrap gap-2">
           {!preview&&<button className="btn" disabled={busy} onClick={()=>replace(demoJob())}>Load Demo Roof Report</button>}
-          {preview?<button className="btn primary" onClick={async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images,img=>img.decode().catch(()=>{})));window.print()}}>Print / Save as PDF</button>:
+          <button className="btn" disabled={busy||!photos.length} onClick={interactive}>Export Interactive HTML Report</button>
+          {preview?<button className="btn primary" onClick={async()=>{await document.fonts.ready;for(const img of document.images)await img.decode().catch(()=>{});window.print()}}>Print / Save as PDF</button>:
           <button disabled={busy} className="btn primary" onClick={()=>show('preview')}>Preview & Export PDF</button>}
         </div>
       </div>
       <nav><button aria-pressed={screen==='mission'} onClick={()=>show('mission')}>Mission details</button>
         <button aria-pressed={screen==='photos'} onClick={()=>show('photos')}>Photos & annotations ({photos.length})</button>
+        <label className="layout">Print layout<select value={job.compact?'compact':'detail'} onChange={e=>update({compact:e.target.value==='compact'})}>
+          <option value="detail">1-Up Detailed Plates</option><option value="compact">2-Up Compact Plates</option>
+        </select></label>
         {preview&&<span>US Letter · 100% scale · Disable browser headers and footers</span>}</nav>
       {message&&<p role="alert">{message}</p>}
       {screen==='mission'&&<Mission job={job} update={update}/>}
@@ -108,16 +140,26 @@ function App({initial,storageError}:{initial:Job;storageError:boolean}){
         <input hidden ref={input} type="file" accept="image/jpeg,image/png" multiple onChange={e=>{add(Array.from(e.target.files??[]));e.target.value=''}}/>
         {photo&&<fieldset disabled={busy}>
           <div className="strip">{photos.map((p,i)=><button key={p.id} aria-pressed={index===i} onClick={()=>select(i)}>
-            <img src={p.src} alt={p.name}/><span>{i+1} {p.id===job.cover?' / Cover':''}</span>
+            <img loading="lazy" src={p.src} alt={p.name}/><small>{describe(p)}</small><span>{i+1} {p.id===job.cover?' / Cover':''}{p.comparison?' / Pair':''}</span>
           </button>)}</div>
-          <div className="controls"><strong>{photo.name}</strong>
+          <div className="controls"><input aria-label="Plate title" maxLength={75} value={photo.name} onChange={e=>edit({...photo,name:e.target.value})}/>
             <button disabled={!index} onClick={()=>move(index-1)}>← Earlier</button>
             <button disabled={index===photos.length-1} onClick={()=>move(index+1)}>Later →</button>
             <button disabled={photo.id===job.cover} onClick={()=>update({cover:photo.id})}>Set as cover</button>
             <button className="danger" onClick={remove}>Remove photo</button>
           </div>
+          <div className="compare">
+            <strong>Comparison Plate</strong>
+            <input ref={priorFile} type="file" hidden accept="image/jpeg,image/png" onChange={e=>{const f=e.target.files?.[0];if(f)compare(f);e.target.value=''}}/>
+            <button className="btn" onClick={()=>priorFile.current?.click()}>{photo.comparison?'Replace prior capture':'Attach prior capture'}</button>
+            {photo.comparison?<><img src={photo.comparison.prior.src} alt="Prior capture"/>
+              {(['priorDate','currentDate'] as const).map(k=><label className="field" key={k}>{k==='priorDate'?'Prior Capture':'Current Capture'}
+                <input type="date" value={photo.comparison![k]} onChange={e=>edit({...photo,comparison:{...photo.comparison!,[k]:e.target.value}})}/></label>)}
+              <button className="danger" onClick={()=>{if(confirm('Remove prior capture?'))edit({...photo,comparison:undefined})}}>Remove comparison</button>
+            </>:<span>Use a matching angle. Mark the current image below.</span>}
+          </div>
           <Editor key={photo.id} photo={photo} offset={photos.slice(0,index).reduce((n,p)=>n+p.marks.length,0)}
-            update={next=>set(prev=>({...prev,photos:prev.photos.map(p=>p.id===next.id?next:p)}))}/>
+            update={edit}/>
         </fieldset>}
       </>}
       {preview&&(!photos.length||!job.client||!job.pilot||!job.address||photos.some(p=>p.marks.some(m=>!m.zone||!m.note)))&&<p role="alert">Draft has missing client, pilot, address, photo or finding details. Review before sharing.</p>}

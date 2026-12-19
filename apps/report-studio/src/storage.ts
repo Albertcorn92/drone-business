@@ -1,5 +1,5 @@
 import exifr from 'exifr'
-import {blank,demoJob,initials,labels,type Job,type Photo,type Telemetry,type Mark} from '@ops/brand'
+import {blank,demoJob,initials,labels,type Job,type Photo,type Capture,type Telemetry,type Mark} from '@ops/brand'
 
 export function newJob(){
   const year=new Date().getFullYear(), key='job-sequence-'+year
@@ -10,27 +10,36 @@ export function newJob(){
   }catch{ /* unique fallback for restricted storage */ }
   return blank(initials+'-'+year+'-'+serial)
 }
-let db:Promise<IDBDatabase>|undefined
-async function draft(action:'load'|'save',job?:Job){
-  db??=new Promise<IDBDatabase>((resolve,reject)=>{
-    const req=indexedDB.open('flight-studio',1)
-    req.onupgradeneeded=()=>req.result.createObjectStore('jobs')
-    req.onsuccess=()=>resolve(req.result)
-    req.onerror=()=>reject(req.error)
-  })
-  const connection=await db
-  return new Promise<Job|undefined>((resolve,reject)=>{
-    const transaction=connection.transaction('jobs',action==='load'?'readonly':'readwrite')
-    const jobs=transaction.objectStore('jobs')
-    const request=action==='load'?jobs.get('current'):jobs.put(job,'current')
-    transaction.oncomplete=()=>resolve(action==='load'?request.result:undefined)
-    transaction.onabort=()=>reject(transaction.error)
-  })
+export type Quality='standard'|'high'
+export function describe(p:Capture){
+  const kb=Math.round((p.bytes??new Blob([p.src]).size)/1024)
+  return [p.resolution,kb>1024?(kb/1024).toFixed(1)+' MB':kb+' KB'].filter(Boolean).join(' · ')
 }
-export const loadDraft=()=>draft('load')
-export const saveDraft=(j:Job)=>draft('save',j)
 
-function read(file:File){
+async function optimize(file:File,quality:Quality){
+  const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'})
+  const canvas=document.createElement('canvas')
+  try{
+    const resolution=bitmap.width+'×'+bitmap.height
+    const factor=Math.min(1,(quality==='high'?3000:2000)/Math.max(bitmap.width,bitmap.height))
+    canvas.width=Math.max(1,Math.round(bitmap.width*factor))
+    canvas.height=Math.max(1,Math.round(bitmap.height*factor))
+    const ctx=canvas.getContext('2d')
+    if(!ctx)throw Error('Canvas unavailable')
+    ctx.imageSmoothingQuality='high'
+    ctx.fillStyle='white'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
+    bitmap.close()
+    const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(
+      b=>b?resolve(b):reject(Error('JPEG encoding failed')),'image/jpeg',quality==='high'?.92:.85))
+    return {resolution,bytes:blob.size,src:await read(blob),aspect:canvas.width/canvas.height}
+  }finally{
+    bitmap.close()
+    canvas.width=canvas.height=0
+  }
+}
+function read(file:Blob){
   return new Promise<string>((resolve,reject)=>{
     const reader=new FileReader()
     reader.onload=()=>resolve(String(reader.result))
@@ -44,11 +53,9 @@ async function ratio(src:string){
   await image.decode()
   return image.naturalWidth/image.naturalHeight
 }
-export async function ingest(file:File):Promise<Photo>{
+export async function ingest(file:File,quality:Quality):Promise<Photo>{
   if(!['image/jpeg','image/png'].includes(file.type))throw Error('Choose JPEG or PNG files.')
-  const src=await read(file)
-  const aspect=await ratio(src)
-  const e=await exifr.parse(file).catch(()=>null) || {}
+  const e=await exifr.parse(file,{tiff:true,ifd0:true,exif:true,gps:true,mergeOutput:true}).catch(()=>null) || {}
   const coordinate=(n:unknown)=>typeof n==='number'?n.toFixed(6):''
   const timestamp=e.DateTimeOriginal??e.CreateDate
   const time=timestamp instanceof Date?timestamp.toLocaleString('sv-SE'):String(timestamp??'')
@@ -59,14 +66,22 @@ export async function ingest(file:File):Promise<Photo>{
     time,make:String(e.Make??''),model:String(e.Model??''),iso:String(e.ISO??''),
     focal:String(e.FocalLength??''),shutter:exposure>0&&exposure<1?'1/'+Math.round(1/exposure):String(e.ExposureTime??'')
   }
-  return {id:crypto.randomUUID(),name:file.name,src,aspect,marks:[],data}
+  return {id:crypto.randomUUID(),name:file.name,...await optimize(file,quality),marks:[],data}
 }
-export function download(job:Job){
+export function saveFile(id:string,suffix:string,blob:Blob){
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(job)],{type:'application/json'}))
-  a.download=(job.id.replace(/[^a-z0-9_-]/gi,'_')||'project')+'.uao.json'
+  a.href=URL.createObjectURL(blob)
+  a.download=(id.replace(/[^a-z0-9_-]/gi,'_')||'project')+suffix
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+export function download(job:Job){
+  // Serialize one plate at a time to avoid another job-sized JS string.
+  const {photos,...mission}=job
+  const chunks:BlobPart[]=[JSON.stringify(mission).slice(0,-1)+',"photos":[']
+  photos.forEach((p,i)=>chunks.push(new Blob([i?',':'',JSON.stringify(p)])))
+  chunks.push(']}')
+  saveFile(job.id,'.uao.json',new Blob(chunks,{type:'application/json'}))
 }
 function validMark(m:Mark){
   return m&&['Pin','Rectangle','Arrow','Circle'].includes(m.tool)&&
@@ -75,19 +90,29 @@ function validMark(m:Mark){
 }
 export async function parseProject(text:string){
   const job:Job=JSON.parse(text)
+  if(job?.version===1)Object.assign(job,{version:2,compact:false,maxAltitude:'',temperature:''})
   const base=blank('')
   const fail=()=>{throw Error('Invalid or incompatible project file.')}
-  if(!job||job.version!==1||!Array.isArray(job.photos)||Object.keys(base).some(k=>typeof job[k as keyof Job]!==typeof base[k as keyof Job]))fail()
+  if(!job||job.version!==2||!Array.isArray(job.photos)||Object.keys(base).some(k=>typeof job[k as keyof Job]!==typeof base[k as keyof Job]))fail()
   const seen=new Set<string>()
   const examples=demoJob().photos.map(p=>p.src)
-  for(const p of job.photos){
+  async function validate(p:Capture){
     if(!p||!p.id||typeof p.id!=='string'||seen.has(p.id)||typeof p.name!=='string'||typeof p.src!=='string'||
-      !Array.isArray(p.marks)||!p.marks.every(validMark)||!p.data||
+      (p.resolution!==undefined&&typeof p.resolution!=='string')||
+      (p.bytes!==undefined&&!Number.isFinite(p.bytes))||!p.data||
       Object.keys(labels).some(k=>typeof p.data[k as keyof Telemetry]!=='string'))fail()
     if(examples.includes(p.src))job.demo=true
     else if(!/^data:image\/(jpeg|png);base64,/.test(p.src))fail()
     p.aspect=await ratio(p.src)
     seen.add(p.id)
+  }
+  for(const p of job.photos){
+    await validate(p)
+    if(!Array.isArray(p.marks)||!p.marks.every(validMark))fail()
+    if(p.comparison!==undefined){
+      if(!p.comparison||typeof p.comparison.priorDate!=='string'||typeof p.comparison.currentDate!=='string')fail()
+      await validate(p.comparison.prior)
+    }
   }
   if(job.photos.length&&!seen.has(job.cover))job.cover=job.photos[0].id
   return job

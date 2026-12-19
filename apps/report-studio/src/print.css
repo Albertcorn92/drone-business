@@ -31,3 +31,22 @@
   .sheet{box-shadow:none;margin:0;break-after:page;break-inside:avoid}
   .sheet:last-child{break-after:auto}
 }
+.summaryPage h3{margin:10px 0 5px}
+.summaryPage .prose{font-size:12px;line-height:1.42}
+.summaryPage .cells>div{padding:5px 10px}
+.summaryPage :is(th,td){padding:5px;font-size:10.5px;line-height:14px}
+.coordinates p{margin:3px 0 7px;color:#4a5563;font-size:10px}
+.sheet .coordinates th:nth-child(1){width:7%}
+.sheet .coordinates th:nth-child(2){width:27%}
+.sheet .coordinates th:nth-child(3){width:24%}
+.sheet .coordinates th:nth-child(4){width:11%}
+.sheet .coordinates td{font:10px/1.35 var(--mono)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.pair figcaption{font-weight:640}
+.pair .frame{height:350px;margin-top:7px}
+.pair img{width:100%;height:100%;object-fit:contain}
+.half{height:422px;padding:4px 0}
+.half+.half{border-top:1px solid #b8c2cc}
+.half h3{font-size:14px;margin:7px 0}
+.half .frame{margin:8px 0;height:296px}
+.half .fileName{margin-bottom:6px}

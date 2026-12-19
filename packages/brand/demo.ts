@@ -10,13 +10,20 @@ export const labels = {
   make:'Camera make', model:'Model', focal:'Focal length (mm)', iso:'ISO', shutter:'Exposure (s)'
 }
 export type Telemetry = Record<keyof typeof labels,string>
-export type Photo = {id:string; name:string; src:string; aspect:number; data:Telemetry; marks:Mark[]}
+export type Capture = {
+  id:string; name:string; src:string; aspect:number; data:Telemetry
+  resolution?:string; bytes?:number
+}
+export type Photo = Capture & {
+  marks:Mark[]
+  comparison?:{prior:Capture; priorDate:string; currentDate:string}
+}
 export function blank(id:string) {
   return {
-    version:1, demo:false, id, title:'Aerial visual documentation', service:services[0],
+    version:2, compact:false, demo:false, id, title:'Aerial visual documentation', service:services[0],
     client:'', organization:'', address:'', date:new Date().toLocaleDateString('sv-SE'),
     pilot:'', certificate:brand.certificate, aircraft:'', registration:'',
-    weather:'', wind:'', visibility:'', laanc:'', summary:'', overview:'',
+    weather:'', wind:'', visibility:'', maxAltitude:'', temperature:'', laanc:'', summary:'', overview:'',
     cover:'', photos:[] as Photo[]
   }
 }
@@ -70,7 +77,7 @@ export function demoJob():Job {
   return {...blank(initials+'-2026-DEMO'),demo:true,title:'Commercial Flat Roof Visual Documentation',
     client:'Alex Taylor',organization:'Example Facilities Group',address:'100 Example Plaza, Syracuse, NY',
     date:'2026-09-18',pilot:'Demo pilot',certificate:'SAMPLE',aircraft:'Mavic 3E',registration:'SAMPLE',
-    weather:'Clear, dry',wind:'6 mph NW',visibility:'10 SM',laanc:'Simulated only · DEMO-0918',
+    weather:'Clear, dry',wind:'6 mph NW',visibility:'10 SM',maxAltitude:'180 ft AGL',temperature:'65 °F',laanc:'Simulated only · DEMO-0918',
     summary:'Three visible conditions are marked for facilities review. Start with the north edge flashing on plate 02. The photographs do not establish the cause or extent of any condition.',
     overview:'The overview faces north. Detail views show the north parapet and east scupper. No interior access or materials testing was performed.',
     cover:'0',photos:views.map((v,i)=>({

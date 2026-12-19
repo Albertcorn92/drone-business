@@ -9,6 +9,11 @@ export const brand = {
   part107Verified: false,
   certificate: '', // Optional public default. Prefer entering this locally.
   coiAvailable: false,
+  showBallparkPricing: false,
+  // Replace these illustrative per-visit ranges before enabling public pricing.
+  priceRanges: ['$250–400','$400–700','$700–1,200'],
+  travelRadiusMiles: 0, // zero means travel is confirmed by address
+  gpsDisclaimer: 'Approximate camera GPS coordinates — visual reference only, not a property boundary determination',
   disclaimer: 'Visual documentation only — no professional inspection, certification, engineering opinion or property boundary determination.'
 }
 export const initials = brand.name.split(/\s+/).map(word => word[0]).join('').toUpperCase()

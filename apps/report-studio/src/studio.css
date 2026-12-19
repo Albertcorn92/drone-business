@@ -54,3 +54,22 @@ aside summary{margin-bottom:14px}
 footer{padding:28px 0;color:#536073;font-size:12px}
 @media(max-width:920px){.mission,.editor{grid-template-columns:1fr}.stage{min-height:200px;padding:12px}.tools{padding:8px;gap:2px}.tools button{padding:7px}.drop span{display:block}.jobbar>div{min-width:0}}
 @media(max-width:560px){.inputs{grid-template-columns:1fr}.wordmark{font-size:16px}header>div{gap:10px}nav{gap:12px}.mission section{padding:16px}}
+.stage{display:block;overflow:auto;max-height:calc(57vh + 52px);min-height:0;overscroll-behavior:contain}
+.drawing{margin:auto}
+.zoomBar{display:flex;align-items:center;justify-content:center;gap:12px;background:#0b0d10;padding:7px;color:#d9e5f7}
+.zoomBar button{font:12px var(--mono);padding:5px 10px;border-radius:5px}
+.zoomBar button[aria-pressed=true]{background:var(--blue);color:white}
+.strip button{width:158px;background:white;text-align:left}
+.strip span{bottom:26px}
+.strip small{display:block;line-height:26px;white-space:nowrap;font:10px/26px var(--mono);padding-inline:5px;color:var(--muted)}
+.controls input{min-width:0;flex:1;border-bottom:1px solid #b5c0cc;padding:6px;font-weight:560;max-width:450px;margin-right:auto}
+.compare{display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:white;margin-bottom:12px;font-size:13px}
+.compare img{height:56px;width:86px;object-fit:contain;background:#14171c}
+.compare .field input{padding:6px}
+.settings{position:relative}
+.settings summary{list-style:none}
+.settings>div{background:white;padding:20px;box-shadow:0 8px 28px #0003;color:var(--ink);position:absolute;top:32px;right:0;border-radius:9px;z-index:4;width:min(300px,88vw)}
+.settings p{font-size:12px;color:var(--muted);margin-top:10px}
+.layout{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px}
+.layout select{background:white;border-radius:6px;padding:8px;margin-bottom:4px}
+@media(max-width:850px){.settings>div{position:fixed;top:120px;left:6%}.layout{margin:0}.controls input{flex-basis:100%}}

@@ -8,13 +8,13 @@ export function Plate({photo,offset=0,selected=-1,onPick,draft}:{
   const scale=Math.min(1,h/500)
   return <div style={{position:'relative',aspectRatio:photo.aspect,width:'100%'}}>
     <img src={photo.src} alt={photo.name} draggable={false} style={{width:'100%',height:'100%',display:'block'}}/>
-    <svg viewBox={'0 0 1000 '+h} style={{position:'absolute',inset:0,width:'100%',height:'100%',overflow:'hidden'}}>
+    <svg preserveAspectRatio="none" viewBox={'0 0 1000 '+h} style={{position:'absolute',inset:0,width:'100%',height:'100%',overflow:'hidden'}}>
       {(draft?[...photo.marks,draft]:photo.marks).map((m,i)=>{
         const x=m.x*10,y=m.y*h/100,X=m.endX*10,Y=m.endY*h/100
         const c=colors[m.severity], r=21*scale
         const clamp=(v:number,max:number)=>Math.max(r+3,Math.min(max-r-3,v))
         const angle=Math.atan2(Y-y,X-x)*180/Math.PI
-        return <g key={i} data-mark={i} onClick={onPick?()=>onPick(i):undefined}
+        return <g key={i} data-mark={i} data-priority={m.severity} onClick={onPick?()=>onPick(i):undefined}
           role={onPick?'button':undefined} tabIndex={onPick?0:undefined} aria-label={'Finding '+(offset+i+1)+' '+m.zone}
           onKeyDown={e=>{if(onPick&&['Enter',' '].includes(e.key)){e.preventDefault();onPick(i)}}}
           style={{cursor:onPick?'pointer':undefined}}>
