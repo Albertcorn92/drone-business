@@ -24,6 +24,7 @@ jobs:
       - run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/worker-build
         env:
           WRANGLER_SEND_METRICS: "false"
+      - run: node --experimental-strip-types scripts/worker-local.mjs
       - run: node --experimental-strip-types scripts/smoke.mjs
         env:
           CHROME_BIN: /usr/bin/google-chrome

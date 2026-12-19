@@ -12,3 +12,7 @@ The original flight graphic and demo diagrams ship with the source. No map tiles
 | Client cover and plates | Local studio only | Drop originals into Photos & annotations. The cover follows Set as cover. Plates use the full aspect ratio. Do not place real jobs in a public folder. |
 
 Finding positions are measured in percent from the top-left of the displayed image. Each shape stores a start and an end point. After cropping, rotation or substitution, review every overlay in the browser and in a printed PDF. Remove identifying details and embedded location data from any assets cleared for public release.
+
+## Link previews
+
+The web build injects brand metadata and service areas into the initial HTML. The Worker resolves URLs against the requested origin. The favicon is the small emblem in `apps/web/public/favicon.svg`. The 1200 × 630 PNG in `apps/web/public/og-card.png` uses the site's original flight drawing and local fonts. After a brand change, run the Chrome smoke test described in README, inspect `review/og-card.png` and replace the public PNG. Check the separate PDF snapshot too.

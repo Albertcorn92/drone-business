@@ -16,7 +16,7 @@ Open http://127.0.0.1:5173. In a second terminal at the repository root, run `np
 ## Before publishing
 
 - Edit [packages/brand/brand.config.ts](packages/brand/brand.config.ts). Change `brand.name` once for the wordmark, browser titles, report footers and new job prefixes. Existing job IDs stay intact. Set area, tagline, email and phone there. See [ASSETS.md](ASSETS.md) for imagery.
-- The stock address is a placeholder. With no endpoint the form prepares JSON for copying and, after you set a real email, offers an email draft. The visitor still needs to send it. For live submissions set `endpoint` to a public HTTPS Formspree or webhook URL accepting JSON and allowing the site origin. Test success and error paths and review the processor's privacy terms. The form never touches the report studio.
+- Replace the placeholder email with a monitored public address so the fallback can open an email draft. The form posts to the same site's `/api/quote`. With no configured route the visitor can copy JSON or open a draft. Vite alone serves the UI. Use Wrangler to run the endpoint locally.
 - Keep `part107Verified` and `coiAvailable` off until you confirm the respective statements. Authorization depends on each mission. The certificate default is blank. Enter private details in the studio. This repo is public, including shared configuration and Git history. Never commit credentials, secrets, client data, images or exports.
 
 - **Mission Scope Estimator** uses illustrative plate counts per visit. Review the counts in [Estimator.tsx](apps/web/src/Estimator.tsx) against your workflow. Set your own ranges in `brand.priceRanges` before changing `showBallparkPricing` to true. Amounts are public source placeholders, not market research. A zero `travelRadiusMiles` means travel is confirmed by address. Priority requests need confirmation.
@@ -35,6 +35,14 @@ Open http://127.0.0.1:5173. In a second terminal at the repository root, run `np
 
 All image processing is client-side. Fonts are bundled locally. The development server binds to loopback. The studio has no submission endpoint, analytics or cloud sync.
 
+## Local post-job workflow
+
+- **Email size.** The live meter estimates the standalone HTML, including the prior images in comparisons. Choose **Studio settings → Email-Safe (<20 MB)** to use Standard for new imports and fit an export copy to 20,000,000 bytes. The exporter accounts for base64 and markup, reallocates unused image space and checks the final file. It preserves project images and PDF quality. If it cannot fit the report, split the job. Check total message size separately, especially with an attached PDF. Some recipients block HTML altogether.
+- **Client viewer.** Open the file in a full browser. Copy Findings Summary includes every priority and plate regardless of the current filter. If clipboard permission is unavailable, copy the selected text manually. Print / Save PDF includes all plates. The studio PDF remains the detailed branded format.
+- **Handoff & Billing.** Add an optional link, copy the subject and body, and attach the reviewed files manually. Enter quantities, rates, fees and terms. When enabled, the manual tax rate applies to the entire subtotal including fees. Confirm the applicable treatment before using it. Print the invoice draft independently. The project and local draft store invoice details. Client reports omit billing fields and the optional media link. Keep `paymentInstructions` in the public brand config generic. Enter private instructions locally.
+- **Mission details → Save to Local Flight Log.** Use a distinct job ID and date combination per mission, with positive whole minutes. Re-saving that pair asks before replacing the log entry. Flight Log lists entries, excludes simulated data from totals and exports a labeled CSV including demo rows. The log lives separately in IndexedDB on the same browser profile and origin. Project files do not back it up. Export regularly before clearing browser storage. This is a local business record, with no automatic filing.
+- V1 and V2 projects open in V3. Keep an original project backup before resaving in the newer format.
+
 ## Operations
 
 The [flight checklist](docs/ops/preflight-and-shotlist.md), [draft agreement](docs/ops/client-agreement-template.md) and [outreach kit](docs/ops/b2b-outreach-kit.md) are repository resources excluded from both builds. This repository is public. Complete templates only in private job folders and have a New York attorney review the agreement before use.
@@ -44,20 +52,48 @@ The [flight checklist](docs/ops/preflight-and-shotlist.md), [draft agreement](do
 ```sh
 npm run check
 npm run build
-CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node scripts/smoke.mjs
+CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node --experimental-strip-types scripts/smoke.mjs
 ```
 
 The first command runs TypeScript without emitting files and checks copy in both apps, the brand package and the ops templates, then exercises annotation geometry. The second builds both apps. The optional smoke test runs against both development servers and the static builds with a fresh browser profile and synthetic data. GitHub Actions also runs these checks on code pushes to main. Use real human review for claims, flight decisions and client-provided text.
 
-## Deploy only the web app
+## Deploy the website with Cloudflare Workers
 
-In Cloudflare Pages, connect this GitHub repository, select `main`, leave the root directory at the repository root, and use the following build settings.
+The root [wrangler.jsonc](wrangler.jsonc) bundles [the Worker](apps/web/src/worker.ts) and only the public web build. Report Studio, internal documents and job files stay off Cloudflare. A static upload by itself has no quote handler.
+
+### Connect GitHub
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/) choose **Workers & Pages → Create application → GitHub**. Authorize access to the repository and select **Albertcorn92/drone-business**. Choose a Worker project.
+2. Use the settings below. The Worker name must match the root Wrangler file. If the name is taken, change both together.
+3. Select **Save and Deploy**. Open the generated workers.dev address. The root Worker supplies the live origin for canonical, OpenGraph and Twitter image URLs. Configure a custom domain on the Worker if desired. Test using the final URL.
+4. Add runtime secrets as described below. Until then, quote delivery stays in fallback mode.
 
 | Setting | Value |
 | --- | --- |
-| Framework | None (custom) |
-| Node version | 22.12 or later |
+| Worker name | `upstate-aerial-ops` |
+| Production branch | `main` |
+| Root directory | Repository root, leave default |
 | Build command | `npm run build:web` |
-| Output directory | `apps/web/dist` |
+| Deploy command | `npx --yes wrangler@4 deploy` |
+| Node | 22.12+ (set `NODE_VERSION` in build settings if needed) |
+| Static assets | `./apps/web/dist`, binding `ASSETS` in Wrangler |
+| Script | `apps/web/src/worker.ts`, selected in Wrangler |
 
-For a manual static upload, run `npm run build:web` locally and upload only the contents of `apps/web/dist`. Keep `apps/report-studio`, project files and client imagery off the public host. Check the deployed form, links and mobile layout. [Cloudflare Pages build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+### Connect delivery
+
+In **Workers & Pages → upstate-aerial-ops → Settings → Variables and Secrets → Add**, choose **Secret**. Paste each name and its value, use **Add variable** for more entries, then deploy the changes. Use the deployed Worker's runtime settings. Build variables, GitHub and browser code must never contain delivery keys or webhook URLs.
+
+| Delivery option | Worker secrets |
+| --- | --- |
+| Resend | `RESEND_API_KEY` for sending and `QUOTE_TO_EMAIL` for the monitored inbox. For production also set `QUOTE_FROM_EMAIL` to a sender on your verified Resend domain, for example `Flights <quotes@yourdomain.com>`. Without a sender the Worker uses Resend’s testing address `onboarding@resend.dev` for testing with your own Resend account inbox. |
+| Webhook | `QUOTE_WEBHOOK_URL` with the complete private HTTPS endpoint. Slack incoming hooks and Discord webhooks get platform-specific payloads. Formspree and other JSON endpoints get the quote fields. Use an approved private destination for contact and site details. |
+
+When both Resend keys are present, Resend takes priority. A failed delivery attempt does not retry through another service. The Worker accepts JSON up to 12 KiB, checks the contact and site fields, looks for a blank honeypot and requires 1.8 seconds on the page. These are basic spam checks. Add Cloudflare rate limiting for the POST route if needed. The handler does not keep a quote database.
+
+### Test before sharing
+
+1. Submit a synthetic quote using your own contact details and wait for **Request Sent**. This means provider acceptance. Confirm receipt in your actual inbox or webhook destination before advertising the form. Check the Resend sender domain or webhook permissions if delivery fails.
+2. Test the PDF link, the drawer on a phone, and the live site's `/og-card.png` and `/favicon.svg`. Share the final HTTPS URL in a new message. Messaging clients may cache earlier previews.
+3. For local Worker testing run `npm run build:web`, then `npx --yes wrangler@4 dev` at the repository root. Omit secrets for fallback testing. To exercise real delivery use only a controlled test destination and an ignored root `.dev.vars` file. Configured providers receive real submissions.
+
+References · [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) · [Static asset routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) · [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/) · [Resend API](https://resend.com/docs/api-reference/emails/send-email)
