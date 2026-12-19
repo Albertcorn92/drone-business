@@ -1,0 +1,83 @@
+import {preview} from 'vite'
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium'})
+const page=await browser.newPage()
+page.setDefaultTimeout(8000)
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:'))errors.push(r.url())})
+const click=name=>page.getByRole('button',{name,exact:true}).click()
+async function test(app,run){
+  const server=await preview({root:'apps/'+app,configFile:false,preview:{host:'127.0.0.1',port:4181}})
+  try{
+    await page.goto(server.resolvedUrls.local[0])
+    await run()
+    assert.deepEqual(errors,[])
+    console.log(app+' passed browser checks')
+  }finally{await new Promise(resolve=>server.httpServer.close(resolve))}
+}
+try{
+  await test('web',async()=>{
+    await page.locator('article button').first().click()
+    await page.getByText('Ideal clients').waitFor()
+    await click('Next plate')
+    await page.locator('[data-mark]').first().click()
+    await page.locator('.note').waitFor()
+    for(const width of [1440,390,320]){
+      await page.setViewportSize({width,height:850})
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow at '+width)
+    }
+    await page.setViewportSize({width:1440,height:960})
+    await page.getByLabel('Name',{exact:true}).fill('Test')
+    await page.getByLabel('Email or phone').fill('example@example.com')
+    await page.getByLabel('Site address').fill('Example plaza')
+    const prepare=page.getByRole('button',{name:'Prepare request'})
+    if(await prepare.count()){
+      await prepare.click()
+      await page.getByLabel('Request JSON').waitFor()
+    }
+  })
+  await test('report-studio',async()=>{
+    await click('Load Demo Roof Report')
+    await click('Preview & Export PDF')
+    await page.locator('.sheet').first().waitFor()
+    await page.evaluate(()=>document.fonts.ready)
+    assert.equal(await page.locator('.sheet').count(),5)
+    assert(await page.locator('.sheet').evaluateAll(sheets=>sheets.every(s=>
+      s.querySelector('.sheetBody').getBoundingClientRect().bottom<=s.querySelector('.folio').getBoundingClientRect().top)))
+    const pdf=await page.pdf({preferCSSPageSize:true,printBackground:true})
+    assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,5)
+    await click('Photos & annotations (3)')
+    const box=await page.locator('.drawing').boundingBox()
+    for(const tool of ['Pin','Arrow','Circle','Rectangle']){
+      await click(tool)
+      await page.mouse.move(box.x+box.width*.5,box.y+box.height*.55)
+      await page.mouse.down()
+      await page.mouse.move(box.x+box.width*.68,box.y+box.height*.68,{steps:4})
+      await page.mouse.up()
+      assert.equal(await page.locator('[data-mark]').count(),2)
+      await click('Undo')
+    }
+    await click('Later →')
+    await page.getByLabel('Zone / location').fill('Test zone')
+    await page.getByText('Saved on this device').waitFor()
+    const downloading=page.waitForEvent('download')
+    await click('Save project file')
+    const file=await downloading
+    const buffer=await readFile(await file.path())
+    assert.equal(JSON.parse(buffer).photos[1].marks[0].zone,'Test zone')
+    await page.reload()
+    await click('Photos & annotations (3)')
+    await page.locator('.strip button').nth(1).click()
+    assert.equal(await page.getByLabel('Zone / location').inputValue(),'Test zone')
+    const png=await page.screenshot()
+    await page.locator('input[multiple]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:png})
+    await page.getByText('Photos & annotations (4)').waitFor()
+    page.once('dialog',d=>d.accept())
+    await page.locator('input[accept=".json"]').setInputFiles({name:'test.uao.json',mimeType:'application/json',buffer})
+    await page.getByText('Photos & annotations (3)').waitFor()
+  })
+}finally{await browser.close()}

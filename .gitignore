@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+client-jobs/
+exports/
+*.local.json
+*.uao.json
+.env*
+*.pdf
+*.log
+.DS_Store

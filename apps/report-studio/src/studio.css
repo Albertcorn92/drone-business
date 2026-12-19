@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+@import '@ops/brand/tokens.css';
+body{background:#f0f3f7}
+header,.jobbar,.controls,nav,header>div{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header,.jobbar{justify-content:space-between}
+header{background:var(--ink);color:white;padding:15px 4%;font-size:13px}
+header>div>span+span{border-left:1px solid #46505c;color:#b8c4d4;padding-left:18px}
+header small{color:#b8c4d4;font-size:12px}
+header button:hover{color:#81b5ff}
+.btn{min-height:39px;font-size:13px;padding:0 15px}
+.workspace,footer{max-width:1580px;width:92%;margin:auto}
+.jobbar{padding:32px 0 22px}
+.jobbar .spec{color:#426589}
+.jobbar h1{font-weight:630;font-size:clamp(23px,2vw,32px);line-height:1.2;letter-spacing:-1.1px;overflow-wrap:anywhere;margin-top:6px;max-width:830px}
+nav{gap:26px;border-bottom:1px solid #d6dde5;margin-bottom:22px;font-size:14px;color:#596575}
+nav button{padding:12px 0;font-weight:550;border-bottom:2px solid transparent}
+nav button[aria-pressed=true]{border-color:#0070f3;color:#005fcf}
+nav span{font-size:13px}
+.mission{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mission section,aside{border:1px solid #e0e6ec;border-radius:10px;background:white;padding:24px}
+.mission section:last-child{grid-column:1/-1}
+.inputs{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mission section:not(:last-child) .field:last-child,aside .field{grid-column:1/-1}
+.workspace h3{font-size:17px;font-weight:630;letter-spacing:-.45px;margin-bottom:18px}
+.drop{width:100%;padding:18px 0;background:#fafcff;border:1px dashed #92a8c2;border-radius:9px;color:#005ecb;font-size:14px;font-weight:550}
+.drop span{font-weight:400;color:#546377;margin-left:12px;font-size:13px}
+.strip{display:flex;gap:12px;overflow:auto;margin:18px 0}
+.strip button{flex:none;width:110px;border:2px solid transparent;overflow:hidden;border-radius:6px;position:relative}
+.strip img{width:100%;height:68px;object-fit:cover}
+.strip span{position:absolute;bottom:0;left:0;padding:3px 6px;font:10px var(--mono);background:#0e1726e0;color:white}
+.strip [aria-pressed=true]{border-color:#0070f3}
+.controls{font-size:13px;margin-bottom:15px;gap:12px}
+.controls strong{margin-right:auto;font-weight:600;overflow-wrap:anywhere}
+.controls button:hover{text-decoration:underline}
+.danger{color:#a13a30;font-size:13px;text-align:left}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.room{background:#11151a;border-radius:10px;overflow:hidden;color:white}
+.tools,.numberList{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tools{padding:12px 16px;border-bottom:1px solid var(--glass)}
+.tools button,.numberList button{font-size:13px;font-weight:520;padding:7px 12px;border-radius:6px}
+.tools button:nth-child(5){margin-left:auto}
+.tools button:hover{background:#ffffff18}
+.tools button[aria-pressed=true],.numberList button[aria-pressed=true]{background:#0067df;color:white}
+.stage{min-height:340px;padding:26px;display:grid;place-items:center;grid-template-columns:100%;background:#080b0e}
+.drawing{touch-action:none;cursor:crosshair;user-select:none}
+.hint{font-size:12px;padding:14px 20px;color:#bcc9da}
+aside h3 small{color:#52657b;margin-left:6px}
+aside p{color:#546377;font-size:14px}
+.numberList{margin-bottom:16px}
+.numberList button{background:#edf1f5;border-bottom:3px solid}
+aside details{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;font-size:14px;font-weight:560}
+aside summary{margin-bottom:14px}
+[role=alert]{background:#fff7e9;padding:10px 14px;font-size:14px;margin:12px 0}
+footer{padding:28px 0;color:#536073;font-size:12px}
+@media(max-width:920px){.mission,.editor{grid-template-columns:1fr}.stage{min-height:200px;padding:12px}.tools{padding:8px;gap:2px}.tools button{padding:7px}.drop span{display:block}.jobbar>div{min-width:0}}
+@media(max-width:560px){.inputs{grid-template-columns:1fr}.wordmark{font-size:16px}header>div{gap:10px}nav{gap:12px}.mission section{padding:16px}}

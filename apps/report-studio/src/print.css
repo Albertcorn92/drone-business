@@ -1,0 +1,33 @@
+.report{padding:18px 0;overflow:auto}
+.sheet{width:8.5in;height:11in;background:#fff;color:#121921;padding:0 52px;position:relative;margin:0 auto 24px;box-shadow:0 4px 22px #14284414;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.mast,.folio{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.mast{height:83px;border-bottom:2px solid #121921}
+.mast .spec{max-width:52%;text-align:right}
+.sheetBody{padding-top:25px}
+.sheet h1{font-weight:650;font-size:34px;line-height:1.08;letter-spacing:-1.5px;margin:12px 0}
+.sheet h2{font-size:26px;line-height:1.2;font-weight:630;letter-spacing:-1px;margin-bottom:12px}
+.sheet h3{margin:14px 0 7px;font-weight:640;font-size:15px}
+.cover h3{font-size:17px;line-height:1.25}
+.coverImg,.frame{height:382px;width:100%;margin:18px auto;object-fit:contain;background:#111820;color:white;display:flex;align-items:center;justify-content:center}
+.sheet .cells,.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e2e7ed;border:1px solid #e2e7ed}
+.cells>div{background:#f6f8fa;padding:8px 11px;min-width:0}
+.cells dt{color:#4b5764;font-size:10px;margin-bottom:2px}
+.cells dd{font:11px/1.3 var(--mono)}
+.counts{margin-top:16px;gap:12px;background:white;border:0}
+.counts>div{background:#f5f7fa;border-top:3px solid;padding:10px 13px}
+.counts b{display:block;font-size:22px}
+.prose{font-size:13px;line-height:1.5}
+.fileName{font:11px/1.3 var(--mono);color:#425163}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:15px;text-align:left}
+.sheet :is(td,th){padding:7px 6px;vertical-align:top;border-bottom:1px solid #d8dfe7}
+.sheet th{background:#14171c;color:white;font-weight:550}
+.sheet th:nth-child(1){width:6%}.sheet th:nth-child(2){width:8%}.sheet th:nth-child(3){width:20%}.sheet th:nth-child(4){width:21%}
+.sheet i{display:inline-block;height:8px;width:8px;margin-right:6px;border-radius:50%}
+.folio{position:absolute;bottom:0;left:52px;right:52px;height:76px;border-top:1px solid #c9d1da;color:#4a5563;font-size:10px}
+.folio span{white-space:nowrap;font:12px var(--mono)}
+@page{size:8.5in 11in;margin:0}
+@media print{
+  html,body,#root,.report{background:white!important;margin:0!important;padding:0!important;overflow:visible!important}
+  .sheet{box-shadow:none;margin:0;break-after:page;break-inside:avoid}
+  .sheet:last-child{break-after:auto}
+}

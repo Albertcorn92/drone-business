@@ -1,0 +1,5 @@
+{
+  "name": "@ops/report-studio", "private": true, "type": "module",
+  "scripts": {"dev":"vite --host 127.0.0.1 --port 5174 --strictPort","build":"vite build"},
+  "dependencies": {"@ops/brand":"1.0.0","react":"^19.1.1","react-dom":"^19.1.1", "exifr":"^7.1.3"}
+}

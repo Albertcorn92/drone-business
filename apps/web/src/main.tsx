@@ -1,0 +1,163 @@
+import {useState, type FormEvent} from 'react'
+import {createRoot} from 'react-dom/client'
+import {brand, Logo, services, demoJob, Plate, priorities, colors} from '@ops/brand'
+import {FlightGraphic} from './FlightGraphic'
+import './web.css'
+
+document.title=brand.name+' | '+brand.tagline
+const nav=['Services','Sample Report','Workflow','Compliance','FAQ']
+const anchor=(name:string)=>name.toLowerCase().replace(' ','-')
+const details=[
+  ['Roofers, property managers, solar installers and adjusters','Roof overviews, gutter runs, facade detail and an annotated photo index.','Only visible surfaces are recorded. Qualified trades evaluate the images.'],
+  ['General contractors and developers','Weekly or monthly fixed-angle photographs and wide site views for progress meetings.','We coordinate access and pause capture around crews or moving vehicles.'],
+  ['Plaza managers, HOAs and paving contractors','Wide views and details of visible cracking, striping and surface water.','Capture takes place during a controlled traffic window.'],
+  ['Facility teams and tower or silo operators','Close-ups of upper fittings, exterior finishes and visible connections.','Above 400 ft AGL, stay within a 400 ft radius and at most 400 ft above the structure, subject to lower limits.'],
+  ['Commercial brokers, residential agents and owners','High-resolution stills, property context and optional civil twilight exteriors.','Twilight requires compliant lighting. Images do not establish property lines.'],
+  ['Growers and land managers','Field overviews and detail photographs of fence lines, water and visible crop conditions.','Visual capture within unaided line of sight. No crop diagnosis.']
+]
+const workflow=[
+  ['Airspace & mission review','We check the site, weather and flight restrictions, then request LAANC authorization where required and available.'],
+  ['On-site Part 107 capture','The pilot uses consistent heights, angles and overlap to capture high-resolution stills.'],
+  ['EXIF tagging & annotation','We match available GPS and camera data to each photo and number areas for review.'],
+  ['Deliverable handoff','Receive a branded PDF and original high-resolution imagery, typically within 24–48 hours of capture.']
+]
+const specs=[
+  ['FAA Part 107',brand.part107Verified?'FAA-certificated remote pilot. Currency checked before flight.':'A current, certificated remote pilot is required for each mission.'],
+  ['Registration & Remote ID','Registered aircraft under 55 lb with active Remote ID. Unaided visual line of sight throughout.'],
+  ['Controlled airspace','Prior authorization where required through LAANC or FAA DroneZone. Site-specific ceilings apply.'],
+  ['Wind & visibility','Wind and gusts must stay within aircraft and site limits. Minimum visibility of 3 statute miles. At least 500 ft below and 2,000 ft horizontally from clouds.'],
+  ['Property & privacy','We agree on launch access, capture areas and neighboring privacy limits before arrival.'],
+  ['Per-flight liability',brand.coiAvailable?'Certificate of insurance available upon request.':'Request coverage confirmation and certificate availability when planning your flight.']
+]
+const faq=[
+  ['What happens if the weather changes?','If wind, precipitation or visibility makes capture unsafe, we coordinate a new flight window with your site contact.'],
+  ['Can you fly near Syracuse Hancock International (KSYR)?','It depends on the exact address, height and time. We check airspace restrictions and obtain any required authorization first. Approval is never guaranteed.'],
+  ['When will I get the files?','Most jobs take 24–48 hours after capture. We confirm timing for larger sites and recurring visits in the quote.'],
+  ['Can the report confirm damage?','The report identifies what is visible in the photographs. Your contractor, engineer or adjuster evaluates the condition and determines next steps.']
+]
+function Arrow(){return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>}
+function Header(){
+  const [open,set]=useState(false)
+  return <header><div className="wrap flex items-center justify-between" onClick={()=>set(false)}>
+    <a href="#top" aria-label={brand.name+' home'}><Logo/></a>
+    <nav className={open?'open':''}>{nav.map(n=><a key={n} href={'#'+anchor(n)}>{n}</a>)}</nav>
+    <a className="btn primary" href="#quote">Request a Flight <Arrow/></a>
+    <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={e=>{e.stopPropagation();set(!open)}}>{open?'×':'☰'}</button>
+  </div></header>
+}
+function Hero(){
+  return <section className="hero" id="top">
+    <div className="wrap">
+      <div className="heroText">
+        <p className="spec kicker">{brand.area}</p>
+        <h1>{brand.tagline}<span>.</span></h1>
+        <p className="lede">High-resolution drone imagery and annotated visual reports for roofs, construction sites and commercial properties.</p>
+        <div className="flex flex-wrap gap-3">
+          <a href="#quote" className="btn primary">Request a Quote <Arrow/></a>
+          <a href="#sample-report" className="btn ghost">Inspect Sample Report</a>
+        </div>
+      </div>
+      <FlightGraphic/>
+      <div className="telemetry spec"><span>FAA Part 107</span><span>LAANC by site</span><span>Standard ≤ 400 ft AGL</span><span>{brand.area}</span></div>
+    </div>
+  </section>
+}
+const symbols=[
+  'M2 19 20 6l18 13M7 16v18h26V16M16 34V22h8v12M26 10V5h5v9',
+  'M12 36V4l24 9H3l9-9m6 32V13m-6 5 6 6-6 6m18-17v10q3 4 5 0M6 36h18',
+  'M3 34 12 6h16l9 28ZM20 9v5m0 4v5m0 5v6M10 24h5m10 0h5',
+  'M11 36 20 9l9 27m-15-9h12M16 21l10 6m-12 0 10-6M13 5a10 10 0 0 0 0 12M27 5a10 10 0 0 1 0 12M8 2a15 15 0 0 0 0 18M32 2a15 15 0 0 1 0 18',
+  'M4 35V16l12-5V5l18 5v25H4m12 0V11m6 4h6m-6 6h6m-6 6h6M9 21h2m-2 6h2',
+  'M3 16 20 5l17 11-17 11ZM3 22l17 11 17-11M9 20 26 9M15 24l17-11',
+  'M16 22V8a4 4 0 0 1 8 0v14a8 8 0 1 1-8 0M20 15v14m9-20h5m-5 7h5'
+]
+function Solutions(){
+  const [active,set]=useState(-1)
+  return <section id="services" className="pale"><div className="wrap">
+    <p className="spec kicker">Services</p><h2>What we document</h2>
+    <div className="cards">{services.map((s,i)=><article key={s} className={active===i?'chosen':''}>
+      <button aria-expanded={active===i} onClick={()=>set(active===i?-1:i)}>
+        <svg width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={symbols[i]}/></svg>
+        <span>{s}</span><b>{active===i?'−':'+'}</b>
+      </button>
+      {active===i&&<dl>{['Ideal clients','Deliverables','Typical turnaround','Part 107 scope'].map((t,j)=><div key={t}><dt>{t}</dt><dd>{[details[i][0],details[i][1],'24–48 hours after capture',details[i][2]][j]}</dd></div>)}</dl>}
+    </article>)}</div>
+    <div className="future"><strong>Thermal documentation</strong><span>Coming soon</span><a href="#quote" onClick={()=>{const field=document.querySelector<HTMLSelectElement>('#category');if(field)field.value='Thermal interest list only'}}>Join the interest list →</a></div>
+  </div></section>
+}
+const sample=demoJob()
+function Sample(){
+  const [index,set]=useState(0), [picked,pick]=useState(-1)
+  const photo=sample.photos[index],data=photo.data
+  function go(i:number){set((i+3)%3);pick(-1)}
+  return <section id="sample-report" className="dark"><div className="wrap">
+    <p className="spec kicker">Sample report / Syracuse, NY</p><h2>{sample.title}</h2>
+    <div className="sample">
+      <div>
+        <Plate photo={photo} offset={index} selected={picked} onPick={()=>pick(picked===0?-1:0)}/>
+        <div className="readings spec">GPS {data.latitude}, {data.longitude}　 ALT {data.altitude} m　 ISO {data.iso}　 {data.shutter} s　 {data.time}</div>
+      </div>
+      <div className="index">
+        <div className="flex justify-between items-center"><span className="spec">Plate 0{index+1} / 03</span><div><button aria-label="Previous plate" onClick={()=>go(index-1)}>←</button><button aria-label="Next plate" onClick={()=>go(index+1)}>→</button></div></div>
+        <h3>{photo.name}</h3>
+        {sample.photos.map(({marks:[m]},i)=><button key={i} className={'entry '+(index===i?'active':'')} onClick={()=>{go(i);pick(0)}}>
+          <span>#{i+1}　{m.zone}</span>
+          {index===i&&<><small style={{borderColor:colors[m.severity]}}>{priorities[m.severity]}</small>
+            {picked===0&&<span className="note">{m.note}</span>}</>}
+        </button>)}
+        <p>Illustrative data and diagrams. Select a pin or finding for notes.</p>
+      </div>
+    </div>
+  </div></section>
+}
+function Quote(){
+  const [payload,setPayload]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false)
+  const emailReady=brand.email&&!brand.email.endsWith('.example')&&!brand.email.endsWith('@example.com')
+  async function submit(event:FormEvent<HTMLFormElement>){
+    event.preventDefault()
+    const json=JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)),null,2)
+    if(brand.endpoint){
+      setBusy(true)
+      try{
+        if(!brand.endpoint.startsWith('https://'))throw Error()
+        const response=await fetch(brand.endpoint,{method:'POST',body:json,headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout(12000)})
+        if(!response.ok)throw Error()
+        setStatus('Request received. Flight details are subject to site review.');return
+      }catch{setStatus('Delivery could not be confirmed. Keep a copy of your request.')}
+      finally{setBusy(false)}
+    }else setStatus('Request prepared. Nothing has been sent. '+(emailReady?'Open your email app to send it.':'Copy your details below. Online intake is not connected yet.'))
+    setPayload(json)
+  }
+  return <section id="quote" className="pale"><div className="wrap split">
+    <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. Flight timing depends on access, airspace and weather.</p></div>
+    <form onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
+      <fieldset disabled={busy}>
+        {['Name','Company','Email or phone','Site address'].map(n=><label key={n} className="field">{n}<input name={n} required={n!=='Company'} maxLength={160}/></label>)}
+        <label className="field">Service category<select id="category" name="Service">{[...services,'Thermal interest list only'].map(n=><option key={n}>{n}</option>)}</select></label>
+        <label className="field">Cadence<select name="Cadence"><option>One-time</option><option>Weekly</option><option>Monthly</option><option>Other recurring</option></select></label>
+        <label className="field wide">Target window<input name="Window" placeholder="Preferred dates or timeframe" maxLength={120}/></label>
+        <label className="field wide">Property access notes<textarea name="Access" maxLength={600} placeholder="Site contact and access constraints. Omit access codes."/></label>
+        <div className="wide"><button className="btn primary">{busy?'Sending…':brand.endpoint?'Submit request':'Prepare request'} <Arrow/></button></div>
+      </fieldset>
+      <p role="status">{status}</p>
+      {payload&&<div className="flex gap-3 flex-wrap">
+        {emailReady&&<a className="btn" href={'mailto:'+brand.email+'?subject=Flight%20request&body='+encodeURIComponent(payload)}>Open email</a>}
+        <button type="button" className="btn" onClick={async()=>{try{await navigator.clipboard.writeText(payload);setStatus('Copied to clipboard.')}catch{setStatus('Select the text below to copy it manually.')}}}>Copy JSON</button>
+        <textarea aria-label="Request JSON" readOnly value={payload} rows={8} className="w-full"/></div>}
+    </form>
+  </div></section>
+}
+function App(){return <>
+  <Header/><main><Hero/><Solutions/><Sample/>
+  <section id="workflow"><div className="wrap"><p className="spec kicker">Workflow</p><h2>From flight plan to files</h2>
+    <div className="steps">{workflow.map(([name,copy],i)=><div key={name}><b className="spec">0{i+1} /</b><h3>{name}</h3><p>{copy}</p></div>)}</div>
+  </div></section>
+  <section id="compliance" className="dark"><div className="wrap split"><div><p className="spec kicker">Compliance</p><h2>Operating limits</h2></div>
+    <dl>{specs.map(([name,copy])=><div key={name}><dt>{name}</dt><dd>{copy}</dd></div>)}</dl>
+  </div></section>
+  <section id="faq"><div className="wrap split"><div><p className="spec kicker">FAQ</p><h2>Before your flight</h2></div>
+    <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div></section><Quote/></main>
+  <footer className="dark"><div className="wrap"><Logo/><p>{brand.area} {brand.phone} {!brand.email.endsWith('@example.com')&&brand.email}</p><p>{brand.disclaimer}</p></div></footer>
+</>}
+createRoot(document.getElementById('root')!).render(<App/>)

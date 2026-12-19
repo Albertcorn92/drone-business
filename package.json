@@ -1,0 +1,24 @@
+{
+  "name": "drone-business",
+  "private": true,
+  "workspaces": ["apps/*","packages/*"],
+  "engines": {"node": ">=22.12.0"},
+  "scripts": {
+    "dev:web": "npm run dev -w @ops/web",
+    "dev:studio": "npm run dev -w @ops/report-studio",
+    "build:web": "npm run build -w @ops/web",
+    "build:studio": "npm run build -w @ops/report-studio",
+    "build": "npm run build:web && npm run build:studio",
+    "check": "tsc --noEmit && node scripts/audit.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "tailwindcss": "^4.1.13",
+    "playwright-core": "^1.55.0",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.5"
+  }
+}

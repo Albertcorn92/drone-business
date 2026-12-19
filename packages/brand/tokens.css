@@ -1,0 +1,33 @@
+@import '@fontsource-variable/inter/latin.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+
+:root {
+  --ink:#0B0D10; --carbon:#14171C; --paper:#fff; --mist:#F5F7FA; --blue:#0070F3;
+  --line:#E5E7EB; --glass:rgba(255,255,255,.10); --muted:#576270;
+  --mono:'JetBrains Mono',monospace;
+  font-family:'Inter Variable',Inter,system-ui,sans-serif;color:var(--ink);
+  font-synthesis:none;-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+button,a,input,textarea,select{font:inherit}
+button,summary,select{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+a{color:inherit;text-decoration:none}
+button{border:0;background:none;color:inherit}
+button,a{transition:background-color .18s,color .18s,border-color .18s}
+:focus-visible{outline:3px solid #409cff;outline-offset:3px}
+.wordmark,.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.wordmark{font-size:19px;letter-spacing:-.8px;font-weight:690}
+.btn{border-radius:8px;padding:0 19px;min-height:44px;font-size:14px;letter-spacing:-.2px;font-weight:570;border:1px solid var(--line);background:white;color:var(--ink)}
+.btn:hover{background:#edf2fa}
+.btn.primary{color:white;background:var(--blue);border-color:transparent}
+.btn.primary:hover{background:#005bc6}
+.btn.ghost{background:#ffffff06;border-color:#ffffff48;color:white}
+.btn.ghost:hover{background:#ffffff18}
+.spec{font:400 11px/1.55 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:540;min-width:0}
+.field :is(input,textarea,select){min-width:0;width:100%;color:var(--ink);background:white;border:1px solid #d7dce2;padding:10px 12px;border-radius:7px;font-size:14px;font-weight:420}
+.field textarea{resize:vertical;min-height:86px}
+@media print{.no-print{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

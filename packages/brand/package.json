@@ -1,0 +1,5 @@
+{
+  "name": "@ops/brand", "version":"1.0.0", "private":true, "type":"module",
+  "exports": {".":"./index.ts", "./tokens.css":"./tokens.css"},
+  "dependencies":{"react":"^19.1.1","@fontsource-variable/inter":"^5.2.5","@fontsource/jetbrains-mono":"^5.2.5"}
+}
