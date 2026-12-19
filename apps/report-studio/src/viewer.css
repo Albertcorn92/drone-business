@@ -5,7 +5,7 @@ header,nav,.heading,article,footer{padding:20px max(4%,(100% - 1460px)/2)}
 header,.wordmark,nav,.compare{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header,.stage{background:#0b0d10;color:white}
 header,.compare{justify-content:space-between}
-header>span,small,code{font:12px/1.5 'JetBrains Mono',monospace;letter-spacing:.035em}
+header>span:not(.wordmark),small,code{font:12px/1.5 'JetBrains Mono',monospace;letter-spacing:.035em}
 .wordmark{font-weight:650;font-size:18px;letter-spacing:-.6px}
 h1,h2,h3{line-height:1.15;letter-spacing:-.04em;margin:10px 0}
 h1{font-size:clamp(26px,3vw,42px)}

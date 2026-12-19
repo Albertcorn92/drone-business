@@ -1,4 +1,5 @@
-import {useState, type FormEvent} from 'react'
+import {Area,Estimator,cadence,sizes,timing,type Scope} from './Estimator'
+import {useState,useRef, type FormEvent} from 'react'
 import {createRoot} from 'react-dom/client'
 import {brand, Logo, services, demoJob, Plate, priorities, colors} from '@ops/brand'
 import {FlightGraphic} from './FlightGraphic'
@@ -19,7 +20,7 @@ const workflow=[
   ['Airspace & mission review','We check the site, weather and flight restrictions, then request LAANC authorization where required and available.'],
   ['On-site Part 107 capture','The pilot uses consistent heights, angles and overlap to capture high-resolution stills.'],
   ['EXIF tagging & annotation','We match available GPS and camera data to each photo and number areas for review.'],
-  ['Deliverable handoff','Receive a branded PDF and original high-resolution imagery, typically within 24–48 hours of capture.']
+  ['Deliverable handoff','Receive a branded PDF, offline interactive viewer and original high-resolution imagery, typically within 24–48 hours of capture.']
 ]
 const specs=[
   ['FAA Part 107',brand.part107Verified?'FAA-certificated remote pilot. Currency checked before flight.':'A current, certificated remote pilot is required for each mission.'],
@@ -82,7 +83,7 @@ function Solutions(){
       </button>
       {active===i&&<dl>{['Ideal clients','Deliverables','Typical turnaround','Part 107 scope'].map((t,j)=><div key={t}><dt>{t}</dt><dd>{[details[i][0],details[i][1],'24–48 hours after capture',details[i][2]][j]}</dd></div>)}</dl>}
     </article>)}</div>
-    <div className="future"><strong>Thermal documentation</strong><span>Coming soon</span><a href="#quote" onClick={()=>{const field=document.querySelector<HTMLSelectElement>('#category');if(field)field.value='Thermal interest list only'}}>Join the interest list →</a></div>
+    <div className="future"><strong>Thermal documentation</strong><span>Coming soon</span><a href="#quote-form" onClick={()=>{const field=document.querySelector<HTMLSelectElement>('#category');if(field){field.value='Thermal interest list only';field.dispatchEvent(new Event('input',{bubbles:true}))}}}>Join the interest list →</a></div>
   </div></section>
 }
 const sample=demoJob()
@@ -106,12 +107,27 @@ function Sample(){
             {picked===0&&<span className="note">{m.note}</span>}</>}
         </button>)}
         <p>Illustrative data and diagrams. Select a pin or finding for notes.</p>
+        <a className="btn primary download" href="/Upstate-Aerial-Ops-Demo.pdf" download>Download 5-Page Sample PDF</a>
       </div>
     </div>
   </div></section>
 }
 function Quote(){
   const [payload,setPayload]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false)
+  const form=useRef<HTMLFormElement>(null)
+  function apply(scope:Scope){
+    const target=form.current!
+    for(const [key,value] of Object.entries(scope)){
+      const field=target.elements.namedItem(key) as HTMLSelectElement
+      field.value=value
+    }
+    const notes=target.elements.namedItem('Access') as HTMLTextAreaElement
+    const original=notes.value.replace(/^Estimated scope · .*?(?:\n|$)/,'')
+    notes.value='Estimated scope · '+Object.values(scope).join(' / ')+'\n'+original
+    setStatus('Scope applied. Add your site and contact details.');setPayload('')
+    document.getElementById('quote-form')!.scrollIntoView({block:'start'})
+    target.querySelector('input')?.focus({preventScroll:true})
+  }
   const emailReady=brand.email&&!brand.email.endsWith('.example')&&!brand.email.endsWith('@example.com')
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
@@ -128,15 +144,19 @@ function Quote(){
     }else setStatus('Request prepared. Nothing has been sent. '+(emailReady?'Open your email app to send it.':'Copy your details below. Online intake is not connected yet.'))
     setPayload(json)
   }
-  return <section id="quote" className="pale"><div className="wrap split">
+  return <section id="quote" className="pale">
+    <Estimator disabled={busy} apply={apply}/>
+    <div className="wrap split" id="quote-form">
     <div><p className="spec kicker">Flight request</p><h2>Request a quote</h2><p>Share the address and what you need to see. Flight timing depends on access, airspace and weather.</p></div>
-    <form onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
+    <form ref={form} onSubmit={submit} onInput={()=>{setPayload('');setStatus('')}}>
       <fieldset disabled={busy}>
         {['Name','Company','Email or phone','Site address'].map(n=><label key={n} className="field">{n}<input name={n} required={n!=='Company'} maxLength={160}/></label>)}
         <label className="field">Service category<select id="category" name="Service">{[...services,'Thermal interest list only'].map(n=><option key={n}>{n}</option>)}</select></label>
-        <label className="field">Cadence<select name="Cadence"><option>One-time</option><option>Weekly</option><option>Monthly</option><option>Other recurring</option></select></label>
+        <label className="field">Cadence<select name="Cadence">{[...cadence,'Weekly','Other recurring'].map(n=><option key={n}>{n}</option>)}</select></label>
+        <label className="field">Site size<select name="Size"><option>To confirm</option>{sizes.map(s=><option key={s}>{s}</option>)}</select></label>
+        <label className="field">Requested turnaround<select name="Turnaround">{timing.map(s=><option key={s}>{s}</option>)}</select></label>
         <label className="field wide">Target window<input name="Window" placeholder="Preferred dates or timeframe" maxLength={120}/></label>
-        <label className="field wide">Property access notes<textarea name="Access" maxLength={600} placeholder="Site contact and access constraints. Omit access codes."/></label>
+        <label className="field wide">Property access notes<textarea name="Access" maxLength={900} placeholder="Site contact and access constraints. Omit access codes."/></label>
         <div className="wide"><button className="btn primary">{busy?'Sending…':brand.endpoint?'Submit request':'Prepare request'} <Arrow/></button></div>
       </fieldset>
       <p role="status">{status}</p>
@@ -157,7 +177,7 @@ function App(){return <>
   </div></section>
   <section id="faq"><div className="wrap split"><div><p className="spec kicker">FAQ</p><h2>Before your flight</h2></div>
     <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
-  </div></section><Quote/></main>
+  </div></section><Area/><Quote/></main>
   <footer className="dark"><div className="wrap"><Logo/><p>{brand.area} {brand.phone} {!brand.email.endsWith('@example.com')&&brand.email}</p><p>{brand.disclaimer}</p></div></footer>
 </>}
 createRoot(document.getElementById('root')!).render(<App/>)

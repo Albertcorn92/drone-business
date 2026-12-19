@@ -14,7 +14,7 @@ function audit(dir){
     const path=join(dir,entry.name)
     if(entry.isDirectory()){
       if(!['node_modules','dist','.vite'].includes(entry.name))audit(path)
-    }else if(/\.(html|[jt]sx?|css|svg|json)$/.test(path)){
+    }else if(/\.(html|[jt]sx?|css|svg|json|md)$/.test(path)){
       scanned++
       const source=readFileSync(path,'utf8').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g,' ')
       if(rules.some(r=>r.test(source)))throw Error('Review operating claims in '+path)
@@ -23,4 +23,5 @@ function audit(dir){
 }
 audit('apps')
 audit('packages')
+audit("docs/ops")
 console.log('Copy audit passed for '+scanned+' files')

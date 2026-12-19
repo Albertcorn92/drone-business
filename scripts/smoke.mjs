@@ -1,3 +1,4 @@
+import {checkQuote,checkCommercial} from './commercial-check.mjs'
 import {verifyViewer} from './viewer-check.mjs'
 import {preview,createServer} from 'vite'
 import {chromium} from 'playwright-core'
@@ -46,6 +47,7 @@ try{
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow at '+width)
     }
     await page.setViewportSize({width:1440,height:960})
+    await checkQuote(page)
     await page.getByLabel('Name',{exact:true}).fill('Test')
     await page.getByLabel('Email or phone').fill('example@example.com')
     await page.getByLabel('Site address').fill('Example plaza')
@@ -70,9 +72,11 @@ try{
     const pdf=await page.pdf({path:'review/sample.pdf',preferCSSPageSize:true,printBackground:true})
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,5)
     await click('Photos & annotations (3)')
-    const box=await page.locator('.drawing').boundingBox()
+    await page.locator('.stage').evaluate(el=>el.scrollIntoView({block:'center'}))
+
     for(const tool of ['Pin','Arrow','Circle','Rectangle']){
       await click(tool)
+      const box=await page.locator(".drawing").boundingBox()
       await page.mouse.move(box.x+box.width*.5,box.y+box.height*.55)
       await page.mouse.down()
       await page.mouse.move(box.x+box.width*.68,box.y+box.height*.68,{steps:4})
@@ -108,5 +112,6 @@ try{
     page.once('dialog',d=>d.accept())
     await page.locator('input[accept=".json"]').setInputFiles({name:'test.uao.json',mimeType:'application/json',buffer})
     await page.getByText('Photos & annotations (3)').waitFor()
+    await checkCommercial(page,browser,buffer)
   })
 }finally{await browser.close()}
