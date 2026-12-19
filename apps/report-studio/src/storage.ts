@@ -55,7 +55,7 @@ async function ratio(src:string){
 }
 export async function ingest(file:File,quality:Quality):Promise<Photo>{
   if(!['image/jpeg','image/png'].includes(file.type))throw Error('Choose JPEG or PNG files.')
-  const e=await exifr.parse(file,{tiff:true,ifd0:true,exif:true,gps:true,mergeOutput:true}).catch(()=>null) || {}
+  const e=await exifr.parse(file,{tiff:true,exif:true,gps:true,mergeOutput:true}).catch(()=>null) || {}
   const coordinate=(n:unknown)=>typeof n==='number'?n.toFixed(6):''
   const timestamp=e.DateTimeOriginal??e.CreateDate
   const time=timestamp instanceof Date?timestamp.toLocaleString('sv-SE'):String(timestamp??'')
