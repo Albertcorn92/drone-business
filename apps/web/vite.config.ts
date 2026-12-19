@@ -15,6 +15,7 @@ export default defineConfig({plugins:[react(),tailwind(),{
   name:'share-metadata',
   transformIndexHtml(){
     return [
+      {tag:"link",attrs:{rel:"canonical",href:"/"}},
       {tag:'title',children:title.replaceAll('&','&amp;').replaceAll('<','&lt;')},
       ...Object.entries({description,'twitter:card':'summary_large_image','twitter:title':title,
         'twitter:description':description,'twitter:image':'/og-card.png','twitter:image:alt':title
